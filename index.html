@@ -1,17 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0a1020">
-<title>HomeTracker | Personal Expense Manager</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1020"><title>HomeTracker | Personal Expense Manager</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%237c4dff'/%3E%3Cpath d='M9 30 32 10 55 30M17 27v26h30V27M27 53V38h10v15' fill='none' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{color-scheme:dark;--bg:#080d19;--panel:#111a2c;--panel2:#18243b;--line:#263650;--text:#f4f7ff;--muted:#94a3b8;--accent:#8b6cff;--accent2:#b5a3ff;--green:#36d6a0;--red:#ff647c;--radius:16px;--shadow:0 18px 55px #0005}
-*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth;scroll-padding-top:20px}body{min-height:100vh;background:radial-gradient(ellipse at 8% 0%,#6545bd22,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}.hidden{display:none!important}.muted{color:var(--muted)}.error{color:var(--red)}.success{color:var(--green)}.message{min-height:18px;margin-top:12px;font-size:13px;overflow-wrap:anywhere}
-.auth-wrap{min-height:100svh;display:grid;place-items:center;padding:22px}.auth-card{width:min(100%,450px);padding:clamp(22px,5vw,36px);background:#111a2cf2;border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow)}.brand{text-align:center;margin-bottom:28px}.brand-icon{width:62px;height:62px;margin:0 auto 13px;display:grid;place-items:center;border-radius:19px;background:linear-gradient(135deg,#6845e8,#aa91ff);font-size:32px}.brand h1{font-size:28px;letter-spacing:-.8px}.brand h1 span,.side-brand span{color:var(--accent2)}.brand p{font-size:13px;color:var(--muted);margin-top:4px}.tabs{display:flex;gap:5px;padding:5px;background:#091222;border-radius:12px;margin-bottom:22px}.tabs button{flex:1;border:0;background:transparent;color:var(--muted);padding:11px;border-radius:9px;font-weight:700}.tabs button.active{background:linear-gradient(120deg,#6845e8,#9474ff);color:white}.field{margin-bottom:16px;min-width:0}.field label{display:block;color:#aab6cc;font-size:12px;margin-bottom:7px}.field input,.field select,.field textarea,.tool-input{width:100%;min-width:0;padding:13px 14px;border:1px solid var(--line);border-radius:11px;background:#0a1323;color:var(--text);outline:none;transition:border .2s,box-shadow .2s}.field textarea{min-height:82px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus,.tool-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #8b6cff22}.password-wrap{position:relative}.password-wrap input{padding-right:66px}.password-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--accent2);font-size:12px;font-weight:700}.primary{width:100%;padding:14px;border:0;border-radius:11px;background:linear-gradient(120deg,#6845e8,#9474ff);color:white;font-weight:750;box-shadow:0 8px 24px #6845e833}.primary:hover{filter:brightness(1.1)}.text-btn{border:0;background:none;color:var(--accent2);font-size:12px}.auth-links{display:flex;justify-content:flex-end;margin:4px 0 16px}.auth-foot{text-align:center;color:var(--muted);font-size:11px;margin-top:20px}.match{font-size:12px;margin-top:6px}
-.dashboard{min-height:100svh;display:grid;grid-template-columns:250px minmax(0,1fr)}.sidebar{position:sticky;top:0;height:100svh;padding:24px 16px;background:#0d1627;border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:5}.side-brand{font-size:22px;font-weight:800;padding:5px 9px 30px}.nav-list{display:grid;gap:7px}.nav-btn{display:flex;align-items:center;gap:12px;padding:13px;border:0;border-radius:11px;background:transparent;color:var(--muted);text-align:left;font-size:13px}.nav-btn.active,.nav-btn:hover{color:white;background:#8b6cff25}.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding-top:18px}.user-info{display:flex;align-items:center;gap:10px;margin-bottom:15px;min-width:0}.avatar{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#6845e8,#aa91ff);font-weight:800}.user-meta{min-width:0}.user-meta strong,.user-meta small{display:block;overflow-wrap:anywhere}.user-meta strong{font-size:12px}.user-meta small{font-size:10px;color:var(--muted);margin-top:3px}.side-action{width:100%;padding:11px;margin-top:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--muted);font-size:12px}.side-action.danger{color:var(--red);border-color:#ff647c44}.main{min-width:0}.topbar{min-height:70px;padding:12px clamp(16px,3vw,32px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px}.topbar h2{font-size:17px}.top-search{width:min(380px,48%)}.content{width:min(1600px,100%);margin:auto;padding:clamp(16px,3vw,30px)}.welcome{margin-bottom:22px}.welcome h1{font-size:clamp(22px,3vw,28px);letter-spacing:-.6px}.welcome p{font-size:13px;color:var(--muted);margin-top:5px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.stat{min-width:0;padding:18px;background:linear-gradient(145deg,#17243a,#111a2c);border:1px solid var(--line);border-radius:var(--radius)}.stat-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:#8b6cff26;color:var(--accent2);font-weight:800;margin-bottom:15px}.stat p{font-size:12px;color:var(--muted)}.stat h3{font-size:clamp(18px,2vw,23px);margin:5px 0;overflow-wrap:anywhere}.stat small{font-size:10px;color:var(--muted)}.columns{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(280px,.88fr);gap:16px}.panel{min-width:0;padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.panel-head h3{font-size:15px}.panel-head small{font-size:11px;color:var(--muted)}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 13px}.full{grid-column:1/-1}.form-actions{display:flex;gap:10px}.form-actions>*{flex:1}.secondary{padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text)}.categories{display:grid;gap:17px}.cat-info{display:flex;justify-content:space-between;gap:12px;font-size:12px;margin-bottom:7px}.cat-info span{color:var(--muted)}.progress{height:7px;border-radius:20px;background:#283650;overflow:hidden}.progress span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#6845e8,#b5a3ff)}.history{margin-top:17px}.history-tools{display:grid;grid-template-columns:minmax(150px,1fr) 175px 160px;gap:9px;margin-bottom:15px}.history-tools input,.history-tools select{width:100%;min-width:0;padding:11px;border:1px solid var(--line);border-radius:10px;background:#0a1323;color:var(--text);outline:none}.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}table{width:100%;min-width:640px;border-collapse:collapse}th,td{padding:13px 11px;text-align:left;border-bottom:1px solid var(--line);font-size:12px}th{color:var(--muted);font-weight:600;background:#0d1728}tr:last-child td{border-bottom:0}.amount{color:var(--green);font-weight:750}.actions{display:flex;gap:6px}.edit,.delete{border:0;border-radius:7px;padding:7px 9px;font-size:11px}.edit{background:#8b6cff25;color:var(--accent2)}.delete{background:#ff647c20;color:var(--red)}.empty{text-align:center;color:var(--muted);padding:28px}.modal-overlay{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:18px;background:#000b}.modal{width:min(100%,420px);padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}.modal h3{margin-bottom:9px}.modal p{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:17px}.modal-actions{display:flex;gap:10px;margin-top:14px}.modal-actions>*{flex:1}.danger-btn{border:0;border-radius:10px;padding:12px;background:#d93658;color:white;font-weight:700}.mobile-user{display:none}
+:root{color-scheme:dark;--bg:#080d19;--panel:#111a2c;--panel2:#18243b;--line:#263650;--text:#f4f7ff;--muted:#94a3b8;--accent:#8b6cff;--accent2:#b5a3ff;--green:#36d6a0;--red:#ff647c;--yellow:#ffc65c;--radius:16px;--shadow:0 18px 55px #0005}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth;scroll-padding-top:20px}body{min-height:100vh;background:radial-gradient(ellipse at 8% 0%,#6545bd22,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}.hidden{display:none!important}.muted{color:var(--muted)}.error{color:var(--red)}.success{color:var(--green)}.message{min-height:18px;margin-top:12px;font-size:13px;overflow-wrap:anywhere}.auth-wrap{min-height:100svh;display:grid;place-items:center;padding:22px}.auth-card{width:min(100%,450px);padding:clamp(22px,5vw,36px);background:#111a2cf2;border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow)}.brand{text-align:center;margin-bottom:28px}.brand-icon{width:62px;height:62px;margin:0 auto 13px;display:grid;place-items:center;border-radius:19px;background:linear-gradient(135deg,#6845e8,#aa91ff);font-size:32px}.brand h1{font-size:28px;letter-spacing:-.8px}.brand h1 span,.side-brand span{color:var(--accent2)}.brand p{font-size:13px;color:var(--muted);margin-top:4px}.tabs{display:flex;gap:5px;padding:5px;background:#091222;border-radius:12px;margin-bottom:22px}.tabs button{flex:1;border:0;background:transparent;color:var(--muted);padding:11px;border-radius:9px;font-weight:700}.tabs button.active{background:linear-gradient(120deg,#6845e8,#9474ff);color:white}.field{margin-bottom:16px;min-width:0}.field label{display:block;color:#aab6cc;font-size:12px;margin-bottom:7px}.field input,.field select,.field textarea,.tool-input{width:100%;min-width:0;padding:13px 14px;border:1px solid var(--line);border-radius:11px;background:#0a1323;color:var(--text);outline:none;transition:border .2s,box-shadow .2s}.field textarea{min-height:82px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus,.tool-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #8b6cff22}.password-wrap{position:relative}.password-wrap input{padding-right:66px}.password-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--accent2);font-size:12px;font-weight:700}.primary{width:100%;padding:14px;border:0;border-radius:11px;background:linear-gradient(120deg,#6845e8,#9474ff);color:white;font-weight:750;box-shadow:0 8px 24px #6845e833}.primary:hover{filter:brightness(1.1)}.text-btn{border:0;background:none;color:var(--accent2);font-size:12px}.auth-links{display:flex;justify-content:flex-end;margin:4px 0 16px}.auth-foot{text-align:center;color:var(--muted);font-size:11px;margin-top:20px}.match{font-size:12px;margin-top:6px}.dashboard{min-height:100svh;display:grid;grid-template-columns:250px minmax(0,1fr)}.sidebar{position:sticky;top:0;height:100svh;padding:24px 16px;background:#0d1627;border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:5}.side-brand{font-size:22px;font-weight:800;padding:5px 9px 30px}.nav-list{display:grid;gap:7px}.nav-btn{display:flex;align-items:center;gap:12px;padding:13px;border:0;border-radius:11px;background:transparent;color:var(--muted);text-align:left;font-size:13px}.nav-btn.active,.nav-btn:hover{color:white;background:#8b6cff25}.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding-top:18px}.user-info{display:flex;align-items:center;gap:10px;margin-bottom:15px;min-width:0}.avatar{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#6845e8,#aa91ff);font-weight:800}.user-meta{min-width:0}.user-meta strong,.user-meta small{display:block;overflow-wrap:anywhere}.user-meta strong{font-size:12px}.user-meta small{font-size:10px;color:var(--muted);margin-top:3px}.side-action{width:100%;padding:11px;margin-top:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--muted);font-size:12px}.side-action.danger{color:var(--red);border-color:#ff647c44}.main{min-width:0}.topbar{min-height:70px;padding:12px clamp(16px,3vw,32px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px}.topbar h2{font-size:17px}.top-search{width:min(380px,48%)}.content{width:min(1600px,100%);margin:auto;padding:clamp(16px,3vw,30px)}.welcome{margin-bottom:22px}.welcome h1{font-size:clamp(22px,3vw,28px);letter-spacing:-.6px}.welcome p{font-size:13px;color:var(--muted);margin-top:5px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.stat{min-width:0;padding:18px;background:linear-gradient(145deg,#17243a,#111a2c);border:1px solid var(--line);border-radius:var(--radius)}.stat-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:#8b6cff26;color:var(--accent2);font-weight:800;margin-bottom:15px}.stat p{font-size:12px;color:var(--muted)}.stat h3{font-size:clamp(18px,2vw,23px);margin:5px 0;overflow-wrap:anywhere}.stat small{font-size:10px;color:var(--muted)}.columns{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(280px,.88fr);gap:16px}.panel{min-width:0;padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.panel-head h3{font-size:15px}.panel-head small{font-size:11px;color:var(--muted)}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 13px}.full{grid-column:1/-1}.form-actions{display:flex;gap:10px}.form-actions>*{flex:1}.secondary{padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text)}.categories{display:grid;gap:17px}.cat-info{display:flex;justify-content:space-between;gap:12px;font-size:12px;margin-bottom:7px}.cat-info span{color:var(--muted)}.progress{height:7px;border-radius:20px;background:#283650;overflow:hidden}.progress span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#6845e8,#b5a3ff)}.history{margin-top:17px}.history-tools{display:grid;grid-template-columns:minmax(150px,1fr) 175px 160px;gap:9px;margin-bottom:15px}.history-tools input,.history-tools select{width:100%;min-width:0;padding:11px;border:1px solid var(--line);border-radius:10px;background:#0a1323;color:var(--text);outline:none}.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}table{width:100%;min-width:640px;border-collapse:collapse}th,td{padding:13px 11px;text-align:left;border-bottom:1px solid var(--line);font-size:12px}th{color:var(--muted);font-weight:600;background:#0d1728}tr:last-child td{border-bottom:0}.amount{color:var(--green);font-weight:750}.actions{display:flex;gap:6px}.edit,.delete{border:0;border-radius:7px;padding:7px 9px;font-size:11px}.edit{background:#8b6cff25;color:var(--accent2)}.delete{background:#ff647c20;color:var(--red)}.empty{text-align:center;color:var(--muted);padding:28px}.modal-overlay{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:18px;background:#000b}.modal{width:min(100%,420px);padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}.modal h3{margin-bottom:9px}.modal p{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:17px}.modal-actions{display:flex;gap:10px;margin-top:14px}.modal-actions>*{flex:1}.danger-btn{border:0;border-radius:10px;padding:12px;background:#d93658;color:white;font-weight:700}.mobile-user{display:none}
 @media(max-width:1100px){.dashboard{grid-template-columns:210px minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.columns{grid-template-columns:1fr}}
 @media(max-width:760px){.dashboard{display:block}.sidebar{position:sticky;top:0;height:auto;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line)}.side-brand{padding:2px 5px 10px;font-size:19px}.nav-list{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.nav-list::-webkit-scrollbar{display:none}.nav-btn{flex:0 0 auto;white-space:nowrap;padding:10px 12px;font-size:12px}.side-bottom{display:none}.mobile-user{display:flex;align-items:center;gap:8px}.topbar{min-height:58px;padding:10px 14px}.topbar h2{font-size:15px}.top-search{width:min(52%,250px)}.content{padding:17px 13px}.history-tools{grid-template-columns:repeat(2,minmax(0,1fr))}.history-tools input:first-child{grid-column:1/-1}}
 @media(max-width:520px){.auth-wrap{padding:13px}.auth-card{padding:22px 18px;border-radius:19px}.brand{margin-bottom:22px}.brand h1{font-size:25px}.stats{gap:9px}.stat{padding:13px;border-radius:13px}.stat-icon{width:31px;height:31px;margin-bottom:11px}.stat h3{font-size:17px}.stat p{font-size:11px}.stat small{font-size:9px}.panel{padding:15px;border-radius:14px}.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.form-actions{flex-direction:column}.history-tools{grid-template-columns:1fr}.history-tools input:first-child{grid-column:auto}.welcome p{font-size:12px}.mobile-user .avatar{width:32px;height:32px;flex-basis:32px}.mobile-user span{font-size:11px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
@@ -20,354 +16,70 @@
 </head>
 <body>
 <section class="auth-wrap" id="authSection"><div class="auth-card">
-  <div class="brand"><div class="brand-icon">⌂</div><h1>Home<span>Tracker</span></h1><p>Track. Manage. Save.</p></div>
-  <div class="tabs" id="authTabs"><button type="button" class="active" id="loginTab">Login</button><button type="button" id="signupTab">Create Account</button></div>
-  <form id="loginForm"><div class="field"><label for="loginEmail">Gmail Address</label><input id="loginEmail" type="email" placeholder="Enter your Gmail" autocomplete="email" required></div><div class="field"><label for="loginPassword">Password</label><div class="password-wrap"><input id="loginPassword" type="password" placeholder="Enter password" autocomplete="current-password" required><button class="password-toggle" type="button" data-toggle="loginPassword">Show</button></div></div><div class="auth-links"><button type="button" class="text-btn" id="forgotButton">Forgot Password?</button></div><button class="primary" id="loginButton" type="submit">Login to HomeTracker</button></form>
-  <form id="signupForm" class="hidden"><div class="field"><label for="signupUsername">Username</label><input id="signupUsername" placeholder="Choose a username" maxlength="30" autocomplete="nickname" required></div><div class="field"><label for="signupEmail">Gmail Address</label><input id="signupEmail" type="email" placeholder="Enter your Gmail" autocomplete="email" required></div><div class="field"><label for="signupPassword">Create Password</label><div class="password-wrap"><input id="signupPassword" type="password" minlength="8" placeholder="Minimum 8 characters" autocomplete="new-password" required><button class="password-toggle" type="button" data-toggle="signupPassword">Show</button></div></div><div class="field"><label for="confirmPassword">Confirm Password</label><div class="password-wrap"><input id="confirmPassword" type="password" placeholder="Re-enter password" autocomplete="new-password" required><button class="password-toggle" type="button" data-toggle="confirmPassword">Show</button></div><div class="match" id="passwordMatchMessage"></div></div><button class="primary" id="signupButton" type="submit">Create Account</button></form>
-  <form id="forgotForm" class="hidden"><div class="field"><label for="forgotEmail">Registered Gmail</label><input id="forgotEmail" type="email" placeholder="Enter your registered Gmail" required></div><button class="primary" id="resetButton" type="submit">Send Reset Link</button><button class="text-btn" id="backToLogin" type="button" style="margin-top:16px">← Back to Login</button></form>
-  <form id="newPasswordForm" class="hidden"><div class="field"><label for="newPassword">New Password</label><div class="password-wrap"><input id="newPassword" type="password" minlength="8" placeholder="Enter new password" required><button class="password-toggle" type="button" data-toggle="newPassword">Show</button></div></div><div class="field"><label for="newConfirmPassword">Confirm New Password</label><div class="password-wrap"><input id="newConfirmPassword" type="password" placeholder="Re-enter new password" required><button class="password-toggle" type="button" data-toggle="newConfirmPassword">Show</button></div><div class="match" id="newPasswordMatch"></div></div><button class="primary" id="updatePasswordButton" type="submit">Update Password</button></form>
-  <div class="message" id="authMessage" role="status" aria-live="polite"></div><p class="auth-foot">Secure account access powered by Supabase.<br>Login and signup require an active connection.</p>
+ <div class="brand"><div class="brand-icon">⌂</div><h1>Home<span>Tracker</span></h1><p>Track. Manage. Save.</p></div>
+ <div class="tabs" id="authTabs"><button type="button" class="active" id="loginTab">Login</button><button type="button" id="signupTab">Create Account</button></div>
+ <form id="loginForm"><div class="field"><label for="loginEmail">Gmail Address</label><input id="loginEmail" type="email" placeholder="Enter your Gmail" autocomplete="email" required></div><div class="field"><label for="loginPassword">Password</label><div class="password-wrap"><input id="loginPassword" type="password" placeholder="Enter password" autocomplete="current-password" required><button class="password-toggle" type="button" data-toggle="loginPassword">Show</button></div></div><div class="auth-links"><button type="button" class="text-btn" id="forgotButton">Forgot Password?</button></div><button class="primary" id="loginButton" type="submit">Login to HomeTracker</button></form>
+ <form id="signupForm" class="hidden"><div class="field"><label for="signupUsername">Username</label><input id="signupUsername" placeholder="Choose a username" maxlength="30" autocomplete="nickname" required></div><div class="field"><label for="signupEmail">Gmail Address</label><input id="signupEmail" type="email" placeholder="Enter your Gmail" autocomplete="email" required></div><div class="field"><label for="signupPassword">Create Password</label><div class="password-wrap"><input id="signupPassword" type="password" minlength="8" placeholder="Minimum 8 characters" autocomplete="new-password" required><button class="password-toggle" type="button" data-toggle="signupPassword">Show</button></div></div><div class="field"><label for="confirmPassword">Confirm Password</label><div class="password-wrap"><input id="confirmPassword" type="password" placeholder="Re-enter password" autocomplete="new-password" required><button class="password-toggle" type="button" data-toggle="confirmPassword">Show</button></div><div class="match" id="passwordMatchMessage"></div></div><button class="primary" id="signupButton" type="submit">Create Account</button></form>
+ <form id="forgotForm" class="hidden"><div class="field"><label for="forgotEmail">Registered Gmail</label><input id="forgotEmail" type="email" placeholder="Enter your registered Gmail" required></div><button class="primary" id="resetButton" type="submit">Send Reset Link</button><button class="text-btn" id="backToLogin" type="button" style="margin-top:16px">← Back to Login</button></form>
+ <form id="newPasswordForm" class="hidden"><div class="field"><label for="newPassword">New Password</label><div class="password-wrap"><input id="newPassword" type="password" minlength="8" placeholder="Enter new password" required><button class="password-toggle" type="button" data-toggle="newPassword">Show</button></div></div><div class="field"><label for="newConfirmPassword">Confirm New Password</label><div class="password-wrap"><input id="newConfirmPassword" type="password" placeholder="Re-enter new password" required><button class="password-toggle" type="button" data-toggle="newConfirmPassword">Show</button></div><div class="match" id="newPasswordMatch"></div></div><button class="primary" id="updatePasswordButton" type="submit">Update Password</button></form>
+ <div class="message" id="authMessage" role="status" aria-live="polite"></div><p class="auth-foot">Secure account access powered by Supabase.<br>Login and signup require an active connection.</p>
 </div></section>
 <section class="dashboard hidden" id="dashboardSection">
  <aside class="sidebar"><div class="side-brand">⌂ Home<span>Tracker</span></div><nav class="nav-list"><button class="nav-btn active" data-target="dashboardHome">⌂ Dashboard</button><button class="nav-btn" data-target="addExpensePanel">＋ Add Expense</button><button class="nav-btn" data-target="historyPanel">▤ Expense History</button></nav><div class="side-bottom"><div class="user-info"><div class="avatar" id="userAvatar">U</div><div class="user-meta"><strong id="sidebarUsername">User</strong><small id="sidebarEmail"></small></div></div><button class="side-action danger" id="deleteAccountButton">Delete Account</button><button class="side-action" id="logoutButton">Logout</button></div></aside>
  <main class="main"><header class="topbar"><h2>HomeTracker</h2><input class="tool-input top-search" type="search" id="globalSearch" placeholder="Search expenses..."><div class="mobile-user"><div class="avatar" id="mobileAvatar">U</div><span id="mobileUsername">User</span><button class="text-btn" id="mobileLogout">Logout</button></div></header>
  <div class="content" id="dashboardHome"><div class="welcome"><h1 id="welcomeText">Welcome back!</h1><p>Your personal expense overview.</p></div>
  <div class="stats"><article class="stat"><div class="stat-icon">₹</div><p>Total Expenses</p><h3 id="totalExpenses">₹0</h3><small>All recorded expenses</small></article><article class="stat"><div class="stat-icon">▦</div><p>This Month</p><h3 id="monthExpenses">₹0</h3><small>Current month spending</small></article><article class="stat"><div class="stat-icon">✓</div><p>Today's Expenses</p><h3 id="todayExpenses">₹0</h3><small>Today's total</small></article><article class="stat"><div class="stat-icon">▤</div><p>Total Entries</p><h3 id="totalEntries">0</h3><small>All expense records</small></article></div>
- <div class="columns"><section class="panel" id="addExpensePanel"><div class="panel-head"><h3 id="expenseFormTitle">＋ Add New Expense</h3></div><form id="expenseForm"><div class="form-grid"><div class="field"><label for="expenseTitle">Expense Title</label><input id="expenseTitle" maxlength="100" placeholder="e.g. Grocery" required></div><div class="field"><label for="expenseAmount">Amount (₹)</label><input id="expenseAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" required></div><div class="field"><label for="expenseDate">Date</label><input id="expenseDate" type="date" required></div><div class="field"><label for="expenseCategory">Category</label><select id="expenseCategory" required><option value="">Select Category</option><option>Grocery</option><option>Milk &amp; Dairy</option><option>Fruits &amp; Vegetables</option><option>Electricity</option><option>Water</option><option>Gas</option><option>Rent</option><option>Mobile &amp; Internet</option><option>Transport</option><option>Medical</option><option>Education</option><option>Shopping</option><option>Maintenance</option><option>Other</option></select></div><div class="field full"><label for="expenseNotes">Notes (Optional)</label><textarea id="expenseNotes" maxlength="500" placeholder="Add additional details..."></textarea></div></div><div class="form-actions"><button class="primary" id="saveExpenseButton" type="submit">Add Expense</button><button class="secondary hidden" id="cancelEditButton" type="button">Cancel</button></div></form><div class="message" id="expenseMessage" role="status" aria-live="polite"></div></section>
+ <div class="columns"><section class="panel" id="addExpensePanel"><div class="panel-head"><h3 id="expenseFormTitle">＋ Add New Expense</h3></div><form id="expenseForm"><div class="form-grid"><div class="field"><label for="expenseTitle">Expense Title</label><input id="expenseTitle" maxlength="100" placeholder="e.g. Grocery" required></div><div class="field"><label for="expenseAmount">Amount (₹)</label><input id="expenseAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" required></div><div class="field"><label for="expenseDate">Date</label><input id="expenseDate" type="date" required></div><div class="field"><label for="expenseCategory">Category</label><select id="expenseCategory" required><option value="">Select Category</option><option>Grocery</option><option>Milk & Dairy</option><option>Fruits & Vegetables</option><option>Electricity</option><option>Water</option><option>Gas</option><option>Rent</option><option>Mobile & Internet</option><option>Transport</option><option>Medical</option><option>Education</option><option>Shopping</option><option>Maintenance</option><option>Other</option></select></div><div class="field full"><label for="expenseNotes">Notes (Optional)</label><textarea id="expenseNotes" maxlength="500" placeholder="Add additional details..."></textarea></div></div><div class="form-actions"><button class="primary" id="saveExpenseButton" type="submit">Add Expense</button><button class="secondary hidden" id="cancelEditButton" type="button">Cancel</button></div></form><div class="message" id="expenseMessage" role="status" aria-live="polite"></div></section>
  <section class="panel"><div class="panel-head"><h3>Category Breakdown</h3><small>All time</small></div><div class="categories" id="categoryBreakdown"><p class="muted">No expenses added yet.</p></div></section></div>
- <section class="panel history" id="historyPanel"><div class="panel-head"><h3>Expense History</h3><small id="historyCount">0 entries</small></div><div class="history-tools"><input id="searchExpense" type="search" placeholder="Search expenses..."><select id="filterCategory"><option value="">All Categories</option><option>Grocery</option><option>Milk &amp; Dairy</option><option>Fruits &amp; Vegetables</option><option>Electricity</option><option>Water</option><option>Gas</option><option>Rent</option><option>Mobile &amp; Internet</option><option>Transport</option><option>Medical</option><option>Education</option><option>Shopping</option><option>Maintenance</option><option>Other</option></select><input id="filterMonth" type="month" aria-label="Filter by month"></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Title</th><th>Category</th><th>Amount</th><th>Actions</th></tr></thead><tbody id="expenseTable"><tr><td colspan="5" class="empty">No expenses found.</td></tr></tbody></table></div></section>
+ <section class="panel history" id="historyPanel"><div class="panel-head"><h3>Expense History</h3><small id="historyCount">0 entries</small></div><div class="history-tools"><input id="searchExpense" type="search" placeholder="Search expenses..."><select id="filterCategory"><option value="">All Categories</option><option>Grocery</option><option>Milk & Dairy</option><option>Fruits & Vegetables</option><option>Electricity</option><option>Water</option><option>Gas</option><option>Rent</option><option>Mobile & Internet</option><option>Transport</option><option>Medical</option><option>Education</option><option>Shopping</option><option>Maintenance</option><option>Other</option></select><input id="filterMonth" type="month" aria-label="Filter by month"></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Title</th><th>Category</th><th>Amount</th><th>Actions</th></tr></thead><tbody id="expenseTable"><tr><td colspan="5" class="empty">No expenses found.</td></tr></tbody></table></div></section>
  </div></main></section>
 <div class="modal-overlay hidden" id="deleteModal"><div class="modal"><h3 class="error">Delete Account?</h3><p>This permanently deletes your HomeTracker account and associated expense records. This action cannot be undone.</p><div class="field"><label for="deleteConfirmation">Type DELETE to confirm</label><input id="deleteConfirmation" placeholder="DELETE" autocomplete="off"></div><div class="modal-actions"><button class="secondary" id="cancelDelete">Cancel</button><button class="danger-btn" id="confirmDelete">Delete Account</button></div><div class="message" id="deleteMessage" role="status" aria-live="polite"></div></div></div>
 <script>
 'use strict';
-
-/* SUPABASE CONFIGURATION — keep your existing project URL and publishable key */
-const SUPABASE_URL = 'https://qaugqthmlntkrnyknqqp.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_y5TTsJTAE8WypUbeqVuE3Q__mPi8YQu';
-const supabaseClient = window.supabase?.createClient(SUPABASE_URL, SUPABASE_KEY, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-});
-
-let currentUser = null, expenses = [], editingId = null, busy = false, connectionReady = false;
-const $ = id => document.getElementById(id);
-const categories = ['Grocery','Milk & Dairy','Fruits & Vegetables','Electricity','Water','Gas','Rent','Mobile & Internet','Transport','Medical','Education','Shopping','Maintenance','Other'];
-
-function money(value) { return '₹' + Number(value || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
-function localToday() { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0,10); }
-function setMessage(id, text, type='muted') { const el=$(id); el.textContent=text; el.className='message '+type; }
-function authMessage(text,type='muted') { setMessage('authMessage',text,type); }
-function validGmail(email) { return /^[^\s@]+@gmail\.com$/i.test(email); }
-function setBusy(id,on,label) { const b=$(id); if(!b)return; if(on){b.dataset.original??=b.textContent;b.textContent=label;b.disabled=true;}else{b.disabled=false;b.textContent=b.dataset.original||b.textContent;} }
-
-function showAuth(which='loginForm') {
-  ['loginForm','signupForm','forgotForm','newPasswordForm'].forEach(id=>$(id).classList.toggle('hidden',id!==which));
-  $('authTabs').classList.toggle('hidden',which==='forgotForm'||which==='newPasswordForm');
-  $('loginTab').classList.toggle('active',which==='loginForm');
-  $('signupTab').classList.toggle('active',which==='signupForm');
-  authMessage('');
-}
-$('loginTab').onclick=()=>showAuth('loginForm');
-$('signupTab').onclick=()=>showAuth('signupForm');
-$('backToLogin').onclick=()=>showAuth('loginForm');
-$('forgotButton').onclick=()=>{$('forgotEmail').value=$('loginEmail').value;showAuth('forgotForm');};
-document.querySelectorAll('.password-toggle').forEach(button=>button.addEventListener('click',()=>{
-  const input=$(button.dataset.toggle); input.type=input.type==='password'?'text':'password'; button.textContent=input.type==='password'?'Show':'Hide';
-}));
-function matchPasswords(a,b,out) {
-  const first=$(a).value, second=$(b).value, output=$(out);
-  if(!second){output.textContent='';output.className='match';return false;}
-  const matched=first===second;
-  output.textContent=matched?'✓ Passwords match.':'✕ Passwords do not match.';
-  output.className='match '+(matched?'success':'error');
-  return matched;
-}
-['signupPassword','confirmPassword'].forEach(id=>$(id).addEventListener('input',()=>matchPasswords('signupPassword','confirmPassword','passwordMatchMessage')));
-['newPassword','newConfirmPassword'].forEach(id=>$(id).addEventListener('input',()=>matchPasswords('newPassword','newConfirmPassword','newPasswordMatch')));
-
-async function checkConnection() {
-  connectionReady=false;
-  try {
-    if(!supabaseClient) throw Error('Supabase library unavailable');
-    const response=await fetch(SUPABASE_URL+'/auth/v1/health',{headers:{apikey:SUPABASE_KEY},cache:'no-store'});
-    if(!response.ok) throw Error('Connection unavailable');
-    connectionReady=true;
-  } catch(error) { connectionReady=false; }
-  ['loginButton','signupButton','resetButton'].forEach(id=>$(id).disabled=!connectionReady);
-  if(!connectionReady) authMessage('Cannot reach the server. Check your internet connection and try again.','error');
-  else authMessage('');
-  return connectionReady;
-}
-async function requireConnection() {
-  if(connectionReady)return true;
-  await checkConnection();
-  if(!connectionReady){authMessage('HomeTracker needs an active server connection. Please try again.','error');return false;}
-  return true;
-}
-
-$('signupForm').addEventListener('submit',async event=>{
-  event.preventDefault();
-  if(busy||!await requireConnection())return;
-  const username=$('signupUsername').value.trim(),email=$('signupEmail').value.trim().toLowerCase();
-  const password=$('signupPassword').value,confirm=$('confirmPassword').value;
-  if(username.length<3)return authMessage('Username must contain at least 3 characters.','error');
-  if(!validGmail(email))return authMessage('Please enter a valid Gmail address.','error');
-  if(password.length<8)return authMessage('Password must contain at least 8 characters.','error');
-  if(password!==confirm){matchPasswords('signupPassword','confirmPassword','passwordMatchMessage');return;}
-  busy=true;setBusy('signupButton',true,'Creating Account...');
-  try {
-    const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{username}}});
-    if(error)throw error;
-    if(data.session&&data.user)await openDashboard(data.user);
-    else{$('loginEmail').value=email;showAuth('loginForm');authMessage('Account created. Verify your Gmail using the link sent by Supabase, then log in.','success');}
-  } catch(error) { authMessage(error.message||'Account creation failed.','error'); }
-  finally { busy=false;setBusy('signupButton',false); }
-});
-
-$('loginForm').addEventListener('submit',async event=>{
-  event.preventDefault();
-  if(busy||!await requireConnection())return;
-  const email=$('loginEmail').value.trim().toLowerCase(),password=$('loginPassword').value;
-  if(!validGmail(email))return authMessage('Please enter a valid Gmail address.','error');
-  busy=true;setBusy('loginButton',true,'Logging in...');
-  try {
-    const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
-    if(error)throw error;
-    if(!data.user||!data.session)throw Error('Login could not be completed.');
-    await openDashboard(data.user);
-  } catch(error) { authMessage(error.message||'Login failed. Check your Gmail and password.','error'); }
-  finally { busy=false;setBusy('loginButton',false); }
-});
-
-$('forgotForm').addEventListener('submit',async event=>{
-  event.preventDefault();
-  if(busy||!await requireConnection())return;
-  const email=$('forgotEmail').value.trim().toLowerCase();
-  if(!validGmail(email))return authMessage('Enter a valid Gmail address.','error');
-  busy=true;setBusy('resetButton',true,'Sending...');
-  try {
-    const redirectTo=location.origin+location.pathname;
-    const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo});
-    if(error)throw error;
-    authMessage('If an account exists for this Gmail, a password reset link has been sent.','success');
-  } catch(error) { authMessage(error.message,'error'); }
-  finally { busy=false;setBusy('resetButton',false); }
-});
-
-$('newPasswordForm').addEventListener('submit',async event=>{
-  event.preventDefault();
-  const password=$('newPassword').value,confirm=$('newConfirmPassword').value;
-  if(password.length<8)return authMessage('Password must contain at least 8 characters.','error');
-  if(password!==confirm){matchPasswords('newPassword','newConfirmPassword','newPasswordMatch');return;}
-  setBusy('updatePasswordButton',true,'Updating...');
-  try {
-    const {error}=await supabaseClient.auth.updateUser({password});
-    if(error)throw error;
-    await supabaseClient.auth.signOut();
-    showAuth('loginForm');
-    authMessage('Password updated successfully. You can now log in.','success');
-  } catch(error) { authMessage(error.message,'error'); }
-  finally { setBusy('updatePasswordButton',false); }
-});
-
-async function openDashboard(user) {
-  currentUser=user;
-  $('authSection').classList.add('hidden');
-  $('dashboardSection').classList.remove('hidden');
-  const username=user.user_metadata?.username||user.email.split('@')[0];
-  $('welcomeText').textContent='Welcome back, '+username+'!';
-  $('sidebarUsername').textContent=username;
-  $('sidebarEmail').textContent=user.email;
-  $('userAvatar').textContent=username[0].toUpperCase();
-  $('mobileAvatar').textContent=username[0].toUpperCase();
-  $('mobileUsername').textContent=username;
-  $('expenseDate').value=localToday();
-  await loadExpenses();
-  renderDashboard();
-}
-
-async function loadExpenses() {
-  const {data,error}=await supabaseClient.from('home_expenses').select('*').eq('user_id',currentUser.id).order('expense_date',{ascending:false});
-  if(error)throw error;
-  expenses=data||[];
-}
-
-$('expenseForm').addEventListener('submit',async event=>{
-  event.preventDefault();
-  if(!currentUser||busy)return;
-  const item={
-    title:$('expenseTitle').value.trim(),
-    amount:Number($('expenseAmount').value),
-    expense_date:$('expenseDate').value,
-    category:$('expenseCategory').value,
-    notes:$('expenseNotes').value.trim()
-  };
-  if(!item.title||!Number.isFinite(item.amount)||item.amount<=0||!item.expense_date||!item.category)
-    return setMessage('expenseMessage','Enter valid expense details.','error');
-  const wasEditing=editingId!==null;
-  busy=true;setBusy('saveExpenseButton',true,'Saving...');
-  try {
-    let result;
-    if(wasEditing) result=await supabaseClient.from('home_expenses').update(item).eq('id',editingId).eq('user_id',currentUser.id);
-    else result=await supabaseClient.from('home_expenses').insert({...item,user_id:currentUser.id});
-    if(result.error)throw result.error;
-    await loadExpenses();
-    resetExpenseForm();
-    renderDashboard();
-    setMessage('expenseMessage',wasEditing?'Expense updated successfully.':'Expense added successfully.','success');
-  } catch(error) { setMessage('expenseMessage',error.message,'error'); }
-  finally { busy=false;setBusy('saveExpenseButton',false);updateExpenseButton(); }
-});
-
-function editExpense(id) {
-  const item=expenses.find(expense=>String(expense.id)===String(id));
-  if(!item)return;
-  editingId=item.id;
-  $('expenseTitle').value=item.title;
-  $('expenseAmount').value=item.amount;
-  $('expenseDate').value=item.expense_date;
-  $('expenseCategory').value=item.category;
-  $('expenseNotes').value=item.notes||'';
-  $('expenseFormTitle').textContent='Edit Expense';
-  $('cancelEditButton').classList.remove('hidden');
-  updateExpenseButton();
-  $('addExpensePanel').scrollIntoView({behavior:'smooth',block:'start'});
-}
-function resetExpenseForm() {
-  $('expenseForm').reset();
-  editingId=null;
-  $('expenseDate').value=localToday();
-  $('expenseFormTitle').textContent='＋ Add New Expense';
-  $('cancelEditButton').classList.add('hidden');
-  updateExpenseButton();
-}
-function updateExpenseButton() { $('saveExpenseButton').textContent=editingId!==null?'Update Expense':'Add Expense'; }
-$('cancelEditButton').onclick=resetExpenseForm;
-
-async function deleteExpense(id) {
-  if(!confirm('Delete this expense permanently?'))return;
-  try {
-    const {error}=await supabaseClient.from('home_expenses').delete().eq('id',id).eq('user_id',currentUser.id);
-    if(error)throw error;
-    if(String(editingId)===String(id))resetExpenseForm();
-    await loadExpenses();
-    renderDashboard();
-  } catch(error) { alert('Unable to delete expense: '+error.message); }
-}
-
-function filteredExpenses() {
-  const query=$('searchExpense').value.trim().toLowerCase();
-  const category=$('filterCategory').value,month=$('filterMonth').value;
-  return expenses
-    .filter(item=>(item.title||'').toLowerCase().includes(query)||(item.category||'').toLowerCase().includes(query)||(item.notes||'').toLowerCase().includes(query))
-    .filter(item=>!category||item.category===category)
-    .filter(item=>!month||(item.expense_date||'').startsWith(month))
-    .sort((a,b)=>b.expense_date.localeCompare(a.expense_date));
-}
-function escapeHTML(value) {
-  return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-}
-function renderTable() {
-  const list=filteredExpenses();
-  $('historyCount').textContent=list.length+' entries';
-  if(!list.length){$('expenseTable').innerHTML='<tr><td colspan="5" class="empty">No expenses found.</td></tr>';return;}
-  $('expenseTable').innerHTML=list.map(item=>`<tr>
-    <td>${escapeHTML(item.expense_date)}</td>
-    <td><strong>${escapeHTML(item.title)}</strong>${item.notes?`<div class="muted" style="font-size:10px;margin-top:4px">${escapeHTML(item.notes)}</div>`:''}</td>
-    <td>${escapeHTML(item.category)}</td><td class="amount">${money(item.amount)}</td>
-    <td><div class="actions"><button class="edit" data-action="edit" data-id="${escapeHTML(item.id)}">Edit</button><button class="delete" data-action="delete" data-id="${escapeHTML(item.id)}">Delete</button></div></td>
-  </tr>`).join('');
-}
-$('expenseTable').addEventListener('click',event=>{
-  const button=event.target.closest('button[data-action]');
-  if(!button)return;
-  button.dataset.action==='edit'?editExpense(button.dataset.id):deleteExpense(button.dataset.id);
-});
-
-function renderCategories() {
-  const totals={};
-  expenses.forEach(item=>totals[item.category]=(totals[item.category]||0)+Number(item.amount));
-  const rows=Object.entries(totals).sort((a,b)=>b[1]-a[1]);
-  if(!rows.length){$('categoryBreakdown').innerHTML='<p class="muted">No expenses added yet.</p>';return;}
-  const total=rows.reduce((sum,row)=>sum+row[1],0);
-  $('categoryBreakdown').innerHTML=rows.map(([name,amount])=>`<div>
-    <div class="cat-info"><span>${escapeHTML(name)}</span><strong>${money(amount)}</strong></div>
-    <div class="progress"><span style="width:${total?amount/total*100:0}%"></span></div>
-  </div>`).join('');
-}
-function renderDashboard() {
-  const today=localToday(),month=today.slice(0,7);
-  const sum=list=>list.reduce((total,item)=>total+Number(item.amount),0);
-  $('totalExpenses').textContent=money(sum(expenses));
-  $('monthExpenses').textContent=money(sum(expenses.filter(item=>item.expense_date.startsWith(month))));
-  $('todayExpenses').textContent=money(sum(expenses.filter(item=>item.expense_date===today)));
-  $('totalEntries').textContent=expenses.length;
-  renderCategories();
-  renderTable();
-}
-['searchExpense','filterCategory','filterMonth'].forEach(id=>$(id).addEventListener(id==='searchExpense'?'input':'change',renderTable));
-$('globalSearch').addEventListener('input',()=>{$('searchExpense').value=$('globalSearch').value;renderTable();});
-document.querySelectorAll('.nav-btn').forEach(button=>button.addEventListener('click',()=>{
-  document.querySelectorAll('.nav-btn').forEach(item=>item.classList.remove('active'));
-  button.classList.add('active');
-  $(button.dataset.target).scrollIntoView({behavior:'smooth',block:'start'});
-}));
-
-async function logout() {
-  if(!confirm('Are you sure you want to log out?'))return;
-  try {
-    const {error}=await supabaseClient.auth.signOut();
-    if(error)throw error;
-    currentUser=null;expenses=[];editingId=null;
-    $('dashboardSection').classList.add('hidden');
-    $('authSection').classList.remove('hidden');
-    $('loginForm').reset();$('signupForm').reset();
-    resetExpenseForm();showAuth('loginForm');
-  } catch(error) { alert(error.message); }
-}
-$('logoutButton').onclick=logout;
-$('mobileLogout').onclick=logout;
-
-$('deleteAccountButton').onclick=()=>{
-  $('deleteConfirmation').value='';
-  setMessage('deleteMessage','');
-  $('deleteModal').classList.remove('hidden');
-};
-$('cancelDelete').onclick=()=>$('deleteModal').classList.add('hidden');
-$('confirmDelete').onclick=async()=>{
-  if($('deleteConfirmation').value.trim()!=='DELETE')return setMessage('deleteMessage','Please type DELETE exactly.','error');
-  if(!confirm('This permanently deletes your account and expenses. Continue?'))return;
-  setBusy('confirmDelete',true,'Deleting...');
-  try {
-    const {data:sessionData}=await supabaseClient.auth.getSession();
-    const token=sessionData.session?.access_token;
-    if(!token)throw Error('Your session has expired. Please log in again.');
-    const {data,error}=await supabaseClient.functions.invoke('delete-account',{headers:{Authorization:'Bearer '+token}});
-    if(error)throw error;
-    if(!data?.success)throw Error(data?.error||'Account deletion failed.');
-    await supabaseClient.auth.signOut();
-    alert('Your HomeTracker account has been deleted.');
-    location.reload();
-  } catch(error) { setMessage('deleteMessage',error.message||'Unable to delete account.','error'); }
-  finally { setBusy('confirmDelete',false); }
-};
-
-async function initializeApp() {
-  if(!supabaseClient){authMessage('Supabase could not initialize. Check the configuration.','error');return;}
-  supabaseClient.auth.onAuthStateChange((event,session)=>{
-    if(event==='PASSWORD_RECOVERY'){showAuth('newPasswordForm');authMessage('Enter your new password.');}
-    if(event==='SIGNED_OUT')currentUser=null;
-  });
-  try {
-    const {data,error}=await supabaseClient.auth.getSession();
-    if(error)throw error;
-    if(location.hash.includes('type=recovery')){showAuth('newPasswordForm');authMessage('Enter your new password.');return;}
-    if(data.session?.user)await openDashboard(data.session.user);
-  } catch(error) { authMessage('Unable to restore your session: '+error.message,'error'); }
-  await checkConnection();
-}
-$('expenseDate').value=localToday();
-initializeApp();
+// Supabase configuration: this publishable key is intended for browser use.
+const SUPABASE_URL='https://qaugqthmlntkrnyknqqp.supabase.co';
+const SUPABASE_KEY='sb_publishable_y5TTsJTAE8WypUbeqVuE3Q__mPi8YQu';
+const supabaseClient=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let currentUser=null,expenses=[],editingId=null,busy=false,connectionReady=false;
+const $=id=>document.getElementById(id);
+const categories=['Grocery','Milk & Dairy','Fruits & Vegetables','Electricity','Water','Gas','Rent','Mobile & Internet','Transport','Medical','Education','Shopping','Maintenance','Other'];
+function money(v){return '₹'+Number(v||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
+function localToday(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function setMessage(id,text,type='muted'){const el=$(id);el.textContent=text;el.className='message '+type}
+function authMessage(text,type='muted'){setMessage('authMessage',text,type)}
+function validGmail(email){return /^[^\s@]+@gmail\.com$/i.test(email)}
+function setBusy(id,on,label){const b=$(id);if(!b)return;if(on){b.dataset.original??=b.textContent;b.textContent=label;b.disabled=true}else{b.disabled=false;b.textContent=b.dataset.original||b.textContent}}
+function showAuth(which='login'){['loginForm','signupForm','forgotForm','newPasswordForm'].forEach(id=>$(id).classList.toggle('hidden',id!==which));$('authTabs').classList.toggle('hidden',which==='forgotForm'||which==='newPasswordForm');$('loginTab').classList.toggle('active',which==='loginForm');$('signupTab').classList.toggle('active',which==='signupForm');authMessage('')}
+$('loginTab').onclick=()=>showAuth('loginForm');$('signupTab').onclick=()=>showAuth('signupForm');$('backToLogin').onclick=()=>showAuth('loginForm');
+$('forgotButton').onclick=()=>{$('forgotEmail').value=$('loginEmail').value;showAuth('forgotForm')};
+document.querySelectorAll('.password-toggle').forEach(b=>b.addEventListener('click',()=>{const i=$(b.dataset.toggle);i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'Show':'Hide'}));
+function matchPasswords(a,b,out){const x=$(a).value,y=$(b).value,o=$(out);if(!y){o.textContent='';o.className='match';return false}const ok=x===y;o.textContent=ok?'✓ Passwords match.':'✕ Passwords do not match.';o.className='match '+(ok?'success':'error');return ok}
+$('signupPassword').addEventListener('input',()=>matchPasswords('signupPassword','confirmPassword','passwordMatchMessage'));$('confirmPassword').addEventListener('input',()=>matchPasswords('signupPassword','confirmPassword','passwordMatchMessage'));
+$('newPassword').addEventListener('input',()=>matchPasswords('newPassword','newConfirmPassword','newPasswordMatch'));$('newConfirmPassword').addEventListener('input',()=>matchPasswords('newPassword','newConfirmPassword','newPasswordMatch'));
+async function checkConnection(){connectionReady=false;try{if(!supabaseClient)throw Error('Supabase library unavailable');const r=await fetch(SUPABASE_URL+'/auth/v1/health',{headers:{apikey:SUPABASE_KEY},cache:'no-store'});if(!r.ok)throw Error('Connection unavailable');connectionReady=true}catch(e){connectionReady=false}['loginButton','signupButton','resetButton'].forEach(id=>$(id).disabled=!connectionReady);if(!connectionReady)authMessage('Cannot reach the server. Check your internet connection and try again.','error');else authMessage('');return connectionReady}
+async function requireConnection(){if(connectionReady)return true;await checkConnection();if(!connectionReady){authMessage('HomeTracker needs an active server connection. Please try again.','error');return false}return true}
+$('signupForm').addEventListener('submit',async e=>{e.preventDefault();if(busy||!await requireConnection())return;const username=$('signupUsername').value.trim(),email=$('signupEmail').value.trim().toLowerCase(),password=$('signupPassword').value,confirm=$('confirmPassword').value;if(username.length<3)return authMessage('Username must contain at least 3 characters.','error');if(!validGmail(email))return authMessage('Please enter a valid Gmail address.','error');if(password.length<8)return authMessage('Password must contain at least 8 characters.','error');if(password!==confirm){matchPasswords('signupPassword','confirmPassword','passwordMatchMessage');return}busy=true;setBusy('signupButton',true,'Creating Account...');try{const{data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{username}}});if(error)throw error;if(data.session&&data.user)await openDashboard(data.user);else{$('loginEmail').value=email;showAuth('loginForm');authMessage('Account created. Verify your Gmail using the link sent by Supabase, then log in.','success')}}catch(err){authMessage(err.message||'Account creation failed.','error')}finally{busy=false;setBusy('signupButton',false)}});
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();if(busy||!await requireConnection())return;const email=$('loginEmail').value.trim().toLowerCase(),password=$('loginPassword').value;if(!validGmail(email))return authMessage('Please enter a valid Gmail address.','error');busy=true;setBusy('loginButton',true,'Logging in...');try{const{data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)throw error;if(!data.user||!data.session)throw Error('Login could not be completed.');await openDashboard(data.user)}catch(err){authMessage(err.message||'Login failed. Check your Gmail and password.','error')}finally{busy=false;setBusy('loginButton',false)}});
+$('forgotForm').addEventListener('submit',async e=>{e.preventDefault();if(busy||!await requireConnection())return;const email=$('forgotEmail').value.trim().toLowerCase();if(!validGmail(email))return authMessage('Enter a valid Gmail address.','error');busy=true;setBusy('resetButton',true,'Sending...');try{const redirectTo=location.origin+location.pathname;const{error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo});if(error)throw error;authMessage('If an account exists for this Gmail, a password reset link has been sent.','success')}catch(err){authMessage(err.message,'error')}finally{busy=false;setBusy('resetButton',false)}});
+$('newPasswordForm').addEventListener('submit',async e=>{e.preventDefault();const p=$('newPassword').value,c=$('newConfirmPassword').value;if(p.length<8)return authMessage('Password must contain at least 8 characters.','error');if(p!==c){matchPasswords('newPassword','newConfirmPassword','newPasswordMatch');return}setBusy('updatePasswordButton',true,'Updating...');try{const{error}=await supabaseClient.auth.updateUser({password:p});if(error)throw error;await supabaseClient.auth.signOut();showAuth('loginForm');authMessage('Password updated successfully. You can now log in.','success')}catch(err){authMessage(err.message,'error')}finally{setBusy('updatePasswordButton',false)}});
+async function openDashboard(user){currentUser=user;$('authSection').classList.add('hidden');$('dashboardSection').classList.remove('hidden');const username=user.user_metadata?.username||user.email.split('@')[0];$('welcomeText').textContent='Welcome back, '+username+'!';$('sidebarUsername').textContent=username;$('sidebarEmail').textContent=user.email;$('userAvatar').textContent=username[0].toUpperCase();$('mobileAvatar').textContent=username[0].toUpperCase();$('mobileUsername').textContent=username;$('expenseDate').value=localToday();await loadExpenses();renderDashboard()}
+async function loadExpenses(){const{data,error}=await supabaseClient.from('home_expenses').select('*').eq('user_id',currentUser.id).order('expense_date',{ascending:false});if(error)throw error;expenses=data||[]}
+$('expenseForm').addEventListener('submit',async e=>{e.preventDefault();if(!currentUser||busy)return;const item={title:$('expenseTitle').value.trim(),amount:Number($('expenseAmount').value),expense_date:$('expenseDate').value,category:$('expenseCategory').value,notes:$('expenseNotes').value.trim()};if(!item.title||!Number.isFinite(item.amount)||item.amount<=0||!item.expense_date||!item.category)return setMessage('expenseMessage','Enter valid expense details.','error');const wasEditing=editingId!==null;busy=true;setBusy('saveExpenseButton',true,'Saving...');try{let result;if(wasEditing)result=await supabaseClient.from('home_expenses').update(item).eq('id',editingId).eq('user_id',currentUser.id);else result=await supabaseClient.from('home_expenses').insert({...item,user_id:currentUser.id});if(result.error)throw result.error;await loadExpenses();resetExpenseForm();renderDashboard();setMessage('expenseMessage',wasEditing?'Expense updated successfully.':'Expense added successfully.','success')}catch(err){setMessage('expenseMessage',err.message,'error')}finally{busy=false;setBusy('saveExpenseButton',false);updateExpenseButton()}});
+function editExpense(id){const item=expenses.find(x=>String(x.id)===String(id));if(!item)return;editingId=item.id;$('expenseTitle').value=item.title;$('expenseAmount').value=item.amount;$('expenseDate').value=item.expense_date;$('expenseCategory').value=item.category;$('expenseNotes').value=item.notes||'';$('expenseFormTitle').textContent='Edit Expense';$('cancelEditButton').classList.remove('hidden');updateExpenseButton();$('addExpensePanel').scrollIntoView({behavior:'smooth',block:'start'})}
+function resetExpenseForm(){$('expenseForm').reset();editingId=null;$('expenseDate').value=localToday();$('expenseFormTitle').textContent='＋ Add New Expense';$('cancelEditButton').classList.add('hidden');updateExpenseButton()}
+function updateExpenseButton(){$('saveExpenseButton').textContent=editingId!==null?'Update Expense':'Add Expense'}$('cancelEditButton').onclick=resetExpenseForm;
+async function deleteExpense(id){if(!confirm('Delete this expense permanently?'))return;try{const{error}=await supabaseClient.from('home_expenses').delete().eq('id',id).eq('user_id',currentUser.id);if(error)throw error;if(String(editingId)===String(id))resetExpenseForm();await loadExpenses();renderDashboard()}catch(err){alert('Unable to delete expense: '+err.message)}}
+function filteredExpenses(){const q=$('searchExpense').value.trim().toLowerCase(),cat=$('filterCategory').value,month=$('filterMonth').value;return expenses.filter(x=>(x.title||'').toLowerCase().includes(q)||(x.category||'').toLowerCase().includes(q)||(x.notes||'').toLowerCase().includes(q)).filter(x=>!cat||x.category===cat).filter(x=>!month||(x.expense_date||'').startsWith(month)).sort((a,b)=>b.expense_date.localeCompare(a.expense_date))}
+function escapeHTML(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderTable(){const list=filteredExpenses();$('historyCount').textContent=list.length+' entries';if(!list.length){$('expenseTable').innerHTML='<tr><td colspan="5" class="empty">No expenses found.</td></tr>';return}$('expenseTable').innerHTML=list.map(x=>`<tr><td>${escapeHTML(x.expense_date)}</td><td><strong>${escapeHTML(x.title)}</strong>${x.notes?`<div class="muted" style="font-size:10px;margin-top:4px">${escapeHTML(x.notes)}</div>`:''}</td><td>${escapeHTML(x.category)}</td><td class="amount">${money(x.amount)}</td><td><div class="actions"><button class="edit" data-action="edit" data-id="${escapeHTML(x.id)}">Edit</button><button class="delete" data-action="delete" data-id="${escapeHTML(x.id)}">Delete</button></div></td></tr>`).join('')}
+$('expenseTable').addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b)return;b.dataset.action==='edit'?editExpense(b.dataset.id):deleteExpense(b.dataset.id)});
+function renderCategories(){const totals={};expenses.forEach(x=>totals[x.category]=(totals[x.category]||0)+Number(x.amount));const rows=Object.entries(totals).sort((a,b)=>b[1]-a[1]);if(!rows.length){$('categoryBreakdown').innerHTML='<p class="muted">No expenses added yet.</p>';return}const total=rows.reduce((s,x)=>s+x[1],0);$('categoryBreakdown').innerHTML=rows.map(([name,amount])=>`<div><div class="cat-info"><span>${escapeHTML(name)}</span><strong>${money(amount)}</strong></div><div class="progress"><span style="width:${total?amount/total*100:0}%"></span></div></div>`).join('')}
+function renderDashboard(){const today=localToday(),month=today.slice(0,7),sum=arr=>arr.reduce((s,x)=>s+Number(x.amount),0);$('totalExpenses').textContent=money(sum(expenses));$('monthExpenses').textContent=money(sum(expenses.filter(x=>x.expense_date.startsWith(month))));$('todayExpenses').textContent=money(sum(expenses.filter(x=>x.expense_date===today)));$('totalEntries').textContent=expenses.length;renderCategories();renderTable()}
+['searchExpense','filterCategory','filterMonth'].forEach(id=>$(id).addEventListener(id==='searchExpense'?'input':'change',renderTable));$('globalSearch').addEventListener('input',()=>{$('searchExpense').value=$('globalSearch').value;renderTable()});
+document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.target).scrollIntoView({behavior:'smooth',block:'start'})}));
+async function logout(){if(!confirm('Are you sure you want to log out?'))return;try{const{error}=await supabaseClient.auth.signOut();if(error)throw error;currentUser=null;expenses=[];editingId=null;$('dashboardSection').classList.add('hidden');$('authSection').classList.remove('hidden');$('loginForm').reset();$('signupForm').reset();resetExpenseForm();showAuth('loginForm')}catch(err){alert(err.message)}}$('logoutButton').onclick=logout;$('mobileLogout').onclick=logout;
+$('deleteAccountButton').onclick=()=>{$('deleteConfirmation').value='';setMessage('deleteMessage','');$('deleteModal').classList.remove('hidden')};$('cancelDelete').onclick=()=>$('deleteModal').classList.add('hidden');$('confirmDelete').onclick=async()=>{if($('deleteConfirmation').value.trim()!=='DELETE')return setMessage('deleteMessage','Please type DELETE exactly.','error');if(!confirm('This permanently deletes your account and expenses. Continue?'))return;setBusy('confirmDelete',true,'Deleting...');try{const{data:s}=await supabaseClient.auth.getSession(),token=s.session?.access_token;if(!token)throw Error('Your session has expired. Please log in again.');const{data,error}=await supabaseClient.functions.invoke('delete-account',{headers:{Authorization:'Bearer '+token}});if(error)throw error;if(!data?.success)throw Error(data?.error||'Account deletion failed.');await supabaseClient.auth.signOut();alert('Your HomeTracker account has been deleted.');location.reload()}catch(err){setMessage('deleteMessage',err.message||'Unable to delete account.','error')}finally{setBusy('confirmDelete',false)}};
+async function initializeApp(){if(!supabaseClient){authMessage('Supabase could not initialize. Check the configuration.','error');return}supabaseClient.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){showAuth('newPasswordForm');authMessage('Enter your new password.')}if(event==='SIGNED_OUT')currentUser=null});try{const{data,error}=await supabaseClient.auth.getSession();if(error)throw error;if(location.hash.includes('type=recovery')){showAuth('newPasswordForm');authMessage('Enter your new password.');return}if(data.session?.user)await openDashboard(data.session.user)}catch(err){authMessage('Unable to restore your session: '+err.message,'error')}await checkConnection()}
+$('expenseDate').value=localToday();initializeApp();
 </script>
-</body>
-</html>
-
+</body></html>
