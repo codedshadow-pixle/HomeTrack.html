@@ -1,0 +1,2228 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HomeTracker | Personal Expense Manager</title>
+
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%237c4dff'/%3E%3Cpath d='M9 30 32 10 55 30M17 27v26h30V27M27 53V38h10v15' fill='none' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        :root {
+            --bg: #080b18;
+            --panel: #10152a;
+            --panel2: #171e38;
+            --border: #252e50;
+            --text: #f2f3ff;
+            --muted: #929bbd;
+            --accent: #8055ff;
+            --accent2: #a78bfa;
+            --green: #36d6a0;
+            --red: #ff647c;
+            --yellow: #ffc65c;
+            --blue: #45a9ff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background:
+                radial-gradient(ellipse at top left, rgba(93, 53, 190, .12), transparent 40%),
+                var(--bg);
+            color: var(--text);
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        button:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+        }
+
+        /* AUTH */
+
+        .auth-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 440px;
+            padding: 32px;
+            background: rgba(16, 21, 42, .95);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, .4);
+        }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .brand-icon {
+            width: 62px;
+            height: 62px;
+            margin: 0 auto 14px;
+            display: grid;
+            place-items: center;
+            border-radius: 19px;
+            background: linear-gradient(135deg, #6c3be8, #a78bfa);
+            font-size: 30px;
+            box-shadow: 0 8px 30px rgba(128, 85, 255, .25);
+        }
+
+        .brand h1 {
+            font-size: 27px;
+            margin-bottom: 7px;
+        }
+
+        .brand h1 span {
+            color: var(--accent2);
+        }
+
+        .brand p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .tabs {
+            display: flex;
+            padding: 5px;
+            gap: 5px;
+            border-radius: 12px;
+            background: #090e20;
+            margin-bottom: 24px;
+        }
+
+        .tabs button {
+            flex: 1;
+            padding: 12px;
+            border: 0;
+            border-radius: 9px;
+            color: var(--muted);
+            background: transparent;
+            font-weight: bold;
+        }
+
+        .tabs button.active {
+            color: white;
+            background: linear-gradient(120deg, #6939e9, #8e61ff);
+        }
+
+        .field {
+            margin-bottom: 17px;
+        }
+
+        .field label {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .field input,
+        .field select,
+        .field textarea {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            outline: none;
+            background: #0b1021;
+            color: var(--text);
+            transition: .2s;
+        }
+
+        .field input:focus,
+        .field select:focus,
+        .field textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(128, 85, 255, .12);
+        }
+
+        .password-wrap {
+            position: relative;
+        }
+
+        .password-wrap input {
+            padding-right: 65px;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: 0;
+            color: var(--accent2);
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .inline-message {
+            font-size: 12px;
+            margin-top: 7px;
+            line-height: 1.4;
+        }
+
+        .error-text {
+            color: var(--red);
+        }
+
+        .success-text {
+            color: var(--green);
+        }
+
+        .info-text {
+            color: var(--muted);
+        }
+
+        .primary-btn {
+            width: 100%;
+            padding: 14px;
+            border: 0;
+            border-radius: 10px;
+            background: linear-gradient(120deg, #6939e9, #8e61ff);
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 8px 22px rgba(128, 85, 255, .2);
+            transition: .2s;
+        }
+
+        .primary-btn:hover {
+            filter: brightness(1.12);
+            transform: translateY(-1px);
+        }
+
+        .auth-links {
+            display: flex;
+            justify-content: space-between;
+            margin: 15px 0;
+        }
+
+        .text-btn {
+            background: none;
+            border: 0;
+            color: var(--accent2);
+            font-size: 12px;
+        }
+
+        .auth-footer {
+            color: var(--muted);
+            font-size: 11px;
+            text-align: center;
+            margin-top: 20px;
+            line-height: 1.6;
+        }
+
+        .connection-box {
+            padding: 12px;
+            border: 1px solid var(--border);
+            background: #0b1021;
+            border-radius: 10px;
+            margin-top: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .connection-dot {
+            width: 9px;
+            height: 9px;
+            background: var(--yellow);
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .connection-dot.online {
+            background: var(--green);
+            box-shadow: 0 0 10px var(--green);
+        }
+
+        .connection-dot.offline {
+            background: var(--red);
+        }
+
+        /* DASHBOARD */
+
+        .dashboard {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 245px;
+            flex-shrink: 0;
+            padding: 25px 17px;
+            background: #0d1226;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-brand {
+            font-size: 22px;
+            font-weight: bold;
+            padding: 5px 10px 35px;
+        }
+
+        .sidebar-brand span {
+            color: var(--accent2);
+        }
+
+        .nav-list {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 13px;
+            border: 0;
+            border-radius: 10px;
+            background: transparent;
+            color: var(--muted);
+            text-align: left;
+            font-size: 13px;
+        }
+
+        .nav-btn.active,
+        .nav-btn:hover {
+            color: white;
+            background: linear-gradient(100deg, rgba(128, 85, 255, .35), rgba(128, 85, 255, .1));
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            border-top: 1px solid var(--border);
+            padding-top: 20px;
+        }
+
+        .user-info {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 20px;
+            overflow-wrap: anywhere;
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, #6939e9, #a78bfa);
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .user-info strong {
+            font-size: 12px;
+        }
+
+        .user-info small {
+            display: block;
+            color: var(--muted);
+            margin-top: 4px;
+            font-size: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .sidebar-action {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: var(--panel);
+            color: var(--muted);
+            margin-bottom: 9px;
+            font-size: 12px;
+        }
+
+        .sidebar-action.danger {
+            color: var(--red);
+            border-color: rgba(255, 100, 124, .3);
+        }
+
+        .main-area {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topbar {
+            height: 75px;
+            padding: 0 28px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .topbar-search {
+            max-width: 380px;
+            width: 100%;
+        }
+
+        .topbar-search input {
+            width: 100%;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 11px 14px;
+            border-radius: 10px;
+            outline: none;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .online-badge {
+            padding: 8px 12px;
+            color: var(--green);
+            border: 1px solid rgba(54, 214, 160, .25);
+            background: rgba(54, 214, 160, .08);
+            border-radius: 20px;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .content {
+            padding: 28px;
+            max-width: 1600px;
+            margin: auto;
+        }
+
+        .welcome {
+            margin-bottom: 24px;
+        }
+
+        .welcome h2 {
+            font-size: 25px;
+            margin-bottom: 7px;
+        }
+
+        .welcome p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(145deg, #151c37, #10162b);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 19px;
+            min-width: 0;
+        }
+
+        .stat-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+
+        .stat-icon {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: rgba(128, 85, 255, .18);
+            font-size: 18px;
+        }
+
+        .stat-card p {
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .stat-card h3 {
+            font-size: 22px;
+            overflow-wrap: anywhere;
+        }
+
+        .stat-card small {
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1.15fr .85fr;
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+            min-width: 0;
+        }
+
+        .panel-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .panel-heading h3 {
+            font-size: 15px;
+        }
+
+        .panel-heading small {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .expense-form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0 13px;
+        }
+
+        .expense-form-grid .field.full {
+            grid-column: 1/-1;
+        }
+
+        .panel .field {
+            margin-bottom: 14px;
+        }
+
+        .panel textarea {
+            min-height: 75px;
+            resize: vertical;
+        }
+
+        .form-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .form-buttons button {
+            flex: 1;
+        }
+
+        .secondary-btn {
+            background: var(--panel2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .category-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .category-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .category-info {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 12px;
+        }
+
+        .category-info span:first-child {
+            color: var(--muted);
+        }
+
+        .progress {
+            height: 7px;
+            background: #252d49;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress span {
+            display: block;
+            height: 100%;
+            background: linear-gradient(90deg, #6939e9, #a78bfa);
+            border-radius: 20px;
+        }
+
+        .history-panel {
+            margin-top: 20px;
+        }
+
+        .history-tools {
+            display: grid;
+            grid-template-columns: 1fr 170px 160px;
+            gap: 10px;
+            margin-bottom: 17px;
+        }
+
+        .history-tools input,
+        .history-tools select {
+            width: 100%;
+            background: #0b1021;
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 9px;
+            padding: 11px;
+            outline: none;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 650px;
+            border-collapse: collapse;
+        }
+
+        th {
+            padding: 13px 10px;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: normal;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 14px 10px;
+            font-size: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .amount-cell {
+            color: var(--green);
+            font-weight: bold;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 7px;
+        }
+
+        .edit-btn,
+        .delete-btn {
+            border: 0;
+            border-radius: 7px;
+            padding: 7px 10px;
+            font-size: 11px;
+        }
+
+        .edit-btn {
+            background: rgba(128, 85, 255, .15);
+            color: var(--accent2);
+        }
+
+        .delete-btn {
+            background: rgba(255, 100, 124, .13);
+            color: var(--red);
+        }
+
+        .empty-row {
+            text-align: center;
+            color: var(--muted);
+            padding: 30px;
+        }
+
+        .page-message {
+            font-size: 12px;
+            margin-top: 12px;
+        }
+
+        /* MODALS */
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .75);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 20;
+        }
+
+        .modal {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            padding: 25px;
+            width: 100%;
+            max-width: 410px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
+        }
+
+        .modal h3 {
+            margin-bottom: 10px;
+        }
+
+        .modal p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+            margin-bottom: 18px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+        }
+
+        .danger-btn {
+            background: #d93658;
+            color: white;
+            border: 0;
+            border-radius: 9px;
+            padding: 12px;
+            font-weight: bold;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width:1050px) {
+            .sidebar {
+                width: 205px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width:720px) {
+            .dashboard {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 12px;
+                border-right: 0;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .sidebar-brand {
+                padding: 5px 8px 12px;
+            }
+
+            .nav-list {
+                flex-direction: row;
+                overflow-x: auto;
+            }
+
+            .nav-btn {
+                white-space: nowrap;
+                padding: 10px;
+            }
+
+            .sidebar-bottom {
+                display: none;
+            }
+
+            .topbar {
+                height: auto;
+                padding: 13px;
+            }
+
+            .content {
+                padding: 16px 12px;
+            }
+
+            .history-tools {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .history-tools input:first-child {
+                grid-column: 1/-1;
+            }
+        }
+
+        @media(max-width:480px) {
+            .auth-card {
+                padding: 23px;
+            }
+
+            .stats-grid {
+                gap: 9px;
+            }
+
+            .stat-card {
+                padding: 13px;
+            }
+
+            .stat-card h3 {
+                font-size: 17px;
+            }
+
+            .stat-icon {
+                width: 31px;
+                height: 31px;
+            }
+
+            .welcome h2 {
+                font-size: 21px;
+            }
+
+            .topbar-search {
+                display: none;
+            }
+
+            .expense-form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .expense-form-grid .field.full {
+                grid-column: auto;
+            }
+
+            .online-badge {
+                font-size: 9px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- AUTH -->
+
+    <section class="auth-wrapper" id="authSection">
+
+        <div class="auth-card">
+
+            <div class="brand">
+                <div class="brand-icon">⌂</div>
+                <h1>Home<span>Tracker</span></h1>
+                <p>Track. Manage. Save.</p>
+            </div>
+
+            <div class="tabs" id="authTabs">
+                <button type="button" class="active" id="loginTab">Login</button>
+                <button type="button" id="signupTab">Create Account</button>
+            </div>
+
+            <!-- LOGIN -->
+
+            <form id="loginForm">
+
+                <div class="field">
+                    <label>Gmail Address</label>
+                    <input type="email" id="loginEmail" placeholder="Enter your Gmail" required>
+                </div>
+
+                <div class="field">
+                    <label>Password</label>
+                    <div class="password-wrap">
+                        <input type="password" id="loginPassword" placeholder="Enter password" required>
+                        <button type="button" class="password-toggle" data-toggle="loginPassword">Show</button>
+                    </div>
+                </div>
+
+                <div class="auth-links">
+                    <span></span>
+                    <button type="button" class="text-btn" id="forgotButton">Forgot Password?</button>
+                </div>
+
+                <button type="submit" class="primary-btn" id="loginButton">
+                    Login to HomeTracker
+                </button>
+
+            </form>
+
+            <!-- SIGNUP -->
+
+            <form id="signupForm" class="hidden">
+
+                <div class="field">
+                    <label>Username</label>
+                    <input type="text" id="signupUsername" placeholder="Choose a username" maxlength="30" required>
+                </div>
+
+                <div class="field">
+                    <label>Gmail Address</label>
+                    <input type="email" id="signupEmail" placeholder="Enter your Gmail" required>
+                </div>
+
+                <div class="field">
+                    <label>Create Password</label>
+                    <div class="password-wrap">
+                        <input type="password" id="signupPassword" placeholder="Minimum 8 characters" minlength="8"
+                            required>
+                        <button type="button" class="password-toggle" data-toggle="signupPassword">Show</button>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Confirm Password</label>
+                    <div class="password-wrap">
+                        <input type="password" id="confirmPassword" placeholder="Re-enter password" required>
+                        <button type="button" class="password-toggle" data-toggle="confirmPassword">Show</button>
+                    </div>
+                    <div class="inline-message" id="passwordMatchMessage"></div>
+                </div>
+
+                <button type="submit" class="primary-btn" id="signupButton">
+                    Create Account
+                </button>
+
+            </form>
+
+            <!-- FORGOT PASSWORD -->
+
+            <form id="forgotForm" class="hidden">
+
+                <div class="field">
+                    <label>Gmail Address</label>
+                    <input type="email" id="forgotEmail" placeholder="Enter your registered Gmail" required>
+                </div>
+
+                <button type="submit" class="primary-btn" id="resetButton">
+                    Send Reset Link
+                </button>
+
+                <button type="button" class="text-btn" id="backToLogin" style="margin-top:17px">
+                    ← Back to Login
+                </button>
+
+            </form>
+
+            <!-- NEW PASSWORD AFTER RESET LINK -->
+
+            <form id="newPasswordForm" class="hidden">
+
+                <div class="field">
+                    <label>New Password</label>
+                    <div class="password-wrap">
+                        <input type="password" id="newPassword" minlength="8" placeholder="Enter new password" required>
+                        <button type="button" class="password-toggle" data-toggle="newPassword">Show</button>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Confirm New Password</label>
+                    <div class="password-wrap">
+                        <input type="password" id="newConfirmPassword" placeholder="Re-enter new password" required>
+                        <button type="button" class="password-toggle" data-toggle="newConfirmPassword">Show</button>
+                    </div>
+                    <div class="inline-message" id="newPasswordMatch"></div>
+                </div>
+
+                <button type="submit" class="primary-btn" id="updatePasswordButton">
+                    Update Password
+                </button>
+
+            </form>
+
+            <div class="page-message" id="authMessage"></div>
+
+            <div class="connection-box">
+                <span class="connection-dot" id="connectionDot"></span>
+                <span id="connectionText">Checking Supabase connection...</span>
+            </div>
+
+            <p class="auth-footer">
+                Secure account access powered by Supabase.<br>
+                Login and signup require an active Supabase connection.
+            </p>
+
+        </div>
+    </section>
+
+    <!-- DASHBOARD -->
+
+    <section class="dashboard hidden" id="dashboardSection">
+
+        <aside class="sidebar">
+
+            <div class="sidebar-brand">⌂ Home<span>Tracker</span></div>
+
+            <nav class="nav-list">
+                <button class="nav-btn active" data-target="dashboardHome">⌂ Dashboard</button>
+                <button class="nav-btn" data-target="addExpensePanel">＋ Add Expense</button>
+                <button class="nav-btn" data-target="historyPanel">▤ Expense History</button>
+            </nav>
+
+            <div class="sidebar-bottom">
+
+                <div class="user-info">
+                    <div class="avatar" id="userAvatar">U</div>
+                    <div>
+                        <strong id="sidebarUsername">User</strong>
+                        <small id="sidebarEmail">user@gmail.com</small>
+                    </div>
+                </div>
+
+                <button class="sidebar-action danger" id="deleteAccountButton">
+                    🗑 Delete Account
+                </button>
+
+                <button class="sidebar-action" id="logoutButton">
+                    ↪ Logout
+                </button>
+
+            </div>
+
+        </aside>
+
+        <main class="main-area">
+
+            <header class="topbar">
+                <div class="topbar-search">
+                    <input type="search" id="globalSearch" placeholder="Search expenses...">
+                </div>
+
+                <div class="topbar-right">
+                    <span class="online-badge">● Supabase Connected</span>
+                </div>
+            </header>
+
+            <div class="content" id="dashboardHome">
+
+                <div class="welcome">
+                    <h2 id="welcomeText">Welcome back!</h2>
+                    <p>Here's your expense overview for today.</p>
+                </div>
+
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-icon">₹</span>
+                        </div>
+                        <p>Total Expenses</p>
+                        <h3 id="totalExpenses">₹0</h3>
+                        <small>All recorded expenses</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-icon">▦</span>
+                        </div>
+                        <p>This Month</p>
+                        <h3 id="monthExpenses">₹0</h3>
+                        <small>Current month spending</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-icon">✓</span>
+                        </div>
+                        <p>Today's Expenses</p>
+                        <h3 id="todayExpenses">₹0</h3>
+                        <small>Today's total</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-icon">▤</span>
+                        </div>
+                        <p>Total Entries</p>
+                        <h3 id="totalEntries">0</h3>
+                        <small>All expense records</small>
+                    </div>
+
+                </div>
+
+                <div class="content-grid">
+
+                    <!-- ADD EXPENSE -->
+
+                    <div class="panel" id="addExpensePanel">
+
+                        <div class="panel-heading">
+                            <h3 id="expenseFormTitle">＋ Add New Expense</h3>
+                        </div>
+
+                        <form id="expenseForm">
+
+                            <div class="expense-form-grid">
+
+                                <div class="field">
+                                    <label>Expense Title</label>
+                                    <input type="text" id="expenseTitle" placeholder="e.g. Grocery" maxlength="100"
+                                        required>
+                                </div>
+
+                                <div class="field">
+                                    <label>Amount (₹)</label>
+                                    <input type="number" id="expenseAmount" min="0.01" step="0.01" placeholder="0.00"
+                                        required>
+                                </div>
+
+                                <div class="field">
+                                    <label>Date</label>
+                                    <input type="date" id="expenseDate" required>
+                                </div>
+
+                                <div class="field">
+                                    <label>Category</label>
+                                    <select id="expenseCategory" required>
+                                        <option value="">Select Category</option>
+                                        <option>Grocery</option>
+                                        <option>Milk & Dairy</option>
+                                        <option>Fruits & Vegetables</option>
+                                        <option>Electricity</option>
+                                        <option>Water</option>
+                                        <option>Gas</option>
+                                        <option>Rent</option>
+                                        <option>Mobile & Internet</option>
+                                        <option>Transport</option>
+                                        <option>Medical</option>
+                                        <option>Education</option>
+                                        <option>Shopping</option>
+                                        <option>Maintenance</option>
+                                        <option>Other</option>
+                                    </select>
+                                </div>
+
+                                <div class="field full">
+                                    <label>Notes (Optional)</label>
+                                    <textarea id="expenseNotes" placeholder="Add additional details..."
+                                        maxlength="500"></textarea>
+                                </div>
+
+                            </div>
+
+                            <div class="form-buttons">
+                                <button type="submit" class="primary-btn" id="saveExpenseButton">
+                                    Add Expense
+                                </button>
+
+                                <button type="button" class="secondary-btn hidden" id="cancelEditButton">
+                                    Cancel
+                                </button>
+                            </div>
+
+                        </form>
+
+                        <div class="page-message" id="expenseMessage"></div>
+
+                    </div>
+
+                    <!-- CATEGORY BREAKDOWN -->
+
+                    <div class="panel">
+
+                        <div class="panel-heading">
+                            <h3>Category Breakdown</h3>
+                            <small>All time</small>
+                        </div>
+
+                        <div class="category-list" id="categoryBreakdown">
+                            <p class="info-text">No expenses added yet.</p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- HISTORY -->
+
+                <div class="panel history-panel" id="historyPanel">
+
+                    <div class="panel-heading">
+                        <h3>Recent Expenses</h3>
+                        <small id="historyCount">0 entries</small>
+                    </div>
+
+                    <div class="history-tools">
+
+                        <input type="search" id="searchExpense" placeholder="Search expenses...">
+
+                        <select id="filterCategory">
+                            <option value="">All Categories</option>
+                            <option>Grocery</option>
+                            <option>Milk & Dairy</option>
+                            <option>Fruits & Vegetables</option>
+                            <option>Electricity</option>
+                            <option>Water</option>
+                            <option>Gas</option>
+                            <option>Rent</option>
+                            <option>Mobile & Internet</option>
+                            <option>Transport</option>
+                            <option>Medical</option>
+                            <option>Education</option>
+                            <option>Shopping</option>
+                            <option>Maintenance</option>
+                            <option>Other</option>
+                        </select>
+
+                        <input type="month" id="filterMonth">
+
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Title</th>
+                                    <th>Category</th>
+                                    <th>Amount</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="expenseTable">
+                                <tr>
+                                    <td colspan="5" class="empty-row">No expenses found.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </main>
+    </section>
+
+    <!-- DELETE ACCOUNT MODAL -->
+
+    <div class="modal-overlay hidden" id="deleteModal">
+
+        <div class="modal">
+
+            <h3 style="color:var(--red)">Delete Account?</h3>
+
+            <p>
+                This will permanently delete your HomeTracker account and all
+                associated expense records. This action cannot be undone.
+            </p>
+
+            <div class="field">
+                <label>Enter DELETE to confirm</label>
+                <input type="text" id="deleteConfirmation" placeholder="Type DELETE">
+            </div>
+
+            <div class="modal-actions">
+                <button class="secondary-btn" id="cancelDelete">Cancel</button>
+                <button class="danger-btn" id="confirmDelete">Delete Account</button>
+            </div>
+
+            <div class="page-message" id="deleteMessage"></div>
+
+        </div>
+
+    </div>
+
+    <script>
+        /* ======================================
+           SUPABASE CONFIGURATION
+        ====================================== */
+
+        const SUPABASE_URL = "YOUR_HOMETRACKER_SUPABASE_URL";
+        const SUPABASE_KEY = "YOUR_HOMETRACKER_SUPABASE_ANON_OR_PUBLISHABLE_KEY";
+
+        const CONFIGURED =
+            SUPABASE_URL.startsWith("https://") &&
+            !SUPABASE_URL.includes("YOUR_HOMETRACKER") &&
+            SUPABASE_KEY.length > 20 &&
+            !SUPABASE_KEY.includes("YOUR_HOMETRACKER");
+
+        const supabaseClient =
+            CONFIGURED && window.supabase
+                ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+                : null;
+
+        let currentUser = null;
+        let expenses = [];
+        let editingId = null;
+        let busy = false;
+        let connectionReady = false;
+        let recoveryMode = false;
+
+        const $ = id => document.getElementById(id);
+
+        function money(value) {
+            return "₹" + Number(value || 0).toLocaleString("en-IN", {
+                maximumFractionDigits: 2
+            });
+        }
+
+        function localToday() {
+            const date = new Date();
+            return new Date(
+                date.getTime() - date.getTimezoneOffset() * 60000
+            ).toISOString().slice(0, 10);
+        }
+
+        function message(id, text, type = "info-text") {
+            $(id).textContent = text;
+            $(id).className = "page-message " + type;
+        }
+
+        function authMessage(text, type = "info-text") {
+            $("authMessage").textContent = text;
+            $("authMessage").className = "page-message " + type;
+        }
+
+        function escapeHTML(value) {
+            return String(value ?? "").replace(/[&<>"']/g, char => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[char]);
+        }
+
+        function validGmail(email) {
+            return /^[^\s@]+@gmail\.com$/i.test(email);
+        }
+
+        function setBusy(id, state, loadingText) {
+            const button = $(id);
+
+            if (state) {
+                button.dataset.original = button.textContent;
+                button.textContent = loadingText;
+                button.disabled = true;
+            } else {
+                button.disabled = false;
+                button.textContent = button.dataset.original || button.textContent;
+            }
+        }
+
+        /* ======================================
+           CONNECTION CHECK
+        ====================================== */
+
+        async function checkConnection() {
+            connectionReady = false;
+
+            if (!CONFIGURED || !supabaseClient) {
+                $("connectionDot").className = "connection-dot offline";
+                $("connectionText").textContent = "Supabase not configured. Login unavailable.";
+                updateAuthAvailability();
+                return false;
+            }
+
+            try {
+                const response = await fetch(
+                    SUPABASE_URL + "/auth/v1/health",
+                    {
+                        method: "GET",
+                        headers: {
+                            apikey: SUPABASE_KEY
+                        },
+                        cache: "no-store"
+                    }
+                );
+
+                if (!response.ok) throw new Error("Supabase unavailable");
+
+                connectionReady = true;
+
+                $("connectionDot").className = "connection-dot online";
+                $("connectionText").textContent = "Supabase connected. Login available.";
+
+            } catch (error) {
+                connectionReady = false;
+
+                $("connectionDot").className = "connection-dot offline";
+                $("connectionText").textContent = "Supabase not connected. Login and signup are disabled.";
+            }
+
+            updateAuthAvailability();
+            return connectionReady;
+        }
+
+        function updateAuthAvailability() {
+            const disabled = !connectionReady;
+
+            $("loginButton").disabled = disabled;
+            $("signupButton").disabled = disabled;
+            $("resetButton").disabled = disabled;
+
+            if (disabled) {
+                authMessage("Connect HomeTracker to Supabase before creating an account or logging in.", "error-text");
+            } else {
+                authMessage("");
+            }
+        }
+
+        /* ======================================
+           AUTH TABS
+        ====================================== */
+
+        function showLogin() {
+            $("loginForm").classList.remove("hidden");
+            $("signupForm").classList.add("hidden");
+            $("forgotForm").classList.add("hidden");
+            $("newPasswordForm").classList.add("hidden");
+
+            $("loginTab").classList.add("active");
+            $("signupTab").classList.remove("active");
+            $("authTabs").classList.remove("hidden");
+
+            authMessage("");
+        }
+
+        function showSignup() {
+            $("signupForm").classList.remove("hidden");
+            $("loginForm").classList.add("hidden");
+            $("forgotForm").classList.add("hidden");
+            $("newPasswordForm").classList.add("hidden");
+
+            $("signupTab").classList.add("active");
+            $("loginTab").classList.remove("active");
+            $("authTabs").classList.remove("hidden");
+
+            authMessage("");
+        }
+
+        $("loginTab").addEventListener("click", showLogin);
+        $("signupTab").addEventListener("click", showSignup);
+
+        $("forgotButton").addEventListener("click", () => {
+            $("loginForm").classList.add("hidden");
+            $("signupForm").classList.add("hidden");
+            $("forgotForm").classList.remove("hidden");
+            $("newPasswordForm").classList.add("hidden");
+            $("authTabs").classList.add("hidden");
+            $("forgotEmail").value = $("loginEmail").value;
+            authMessage("");
+        });
+
+        $("backToLogin").addEventListener("click", showLogin);
+
+        /* ======================================
+           PASSWORD VISIBILITY
+        ====================================== */
+
+        document.querySelectorAll(".password-toggle").forEach(button => {
+            button.addEventListener("click", () => {
+                const input = $(button.dataset.toggle);
+
+                input.type = input.type === "password" ? "text" : "password";
+                button.textContent = input.type === "password" ? "Show" : "Hide";
+            });
+        });
+
+        /* ======================================
+           LIVE PASSWORD MATCH
+        ====================================== */
+
+        function checkPasswordMatch() {
+            const password = $("signupPassword").value;
+            const confirm = $("confirmPassword").value;
+            const output = $("passwordMatchMessage");
+
+            if (!confirm) {
+                output.textContent = "";
+                output.className = "inline-message";
+                return false;
+            }
+
+            if (password !== confirm) {
+                output.textContent = "✕ Passwords do not match.";
+                output.className = "inline-message error-text";
+                return false;
+            }
+
+            output.textContent = "✓ Passwords match.";
+            output.className = "inline-message success-text";
+            return true;
+        }
+
+        $("signupPassword").addEventListener("input", checkPasswordMatch);
+        $("confirmPassword").addEventListener("input", checkPasswordMatch);
+
+        /* ======================================
+           SIGNUP
+        ====================================== */
+
+        $("signupForm").addEventListener("submit", async event => {
+            event.preventDefault();
+
+            if (!connectionReady || busy) {
+                authMessage("Supabase connection is required.", "error-text");
+                return;
+            }
+
+            const username = $("signupUsername").value.trim();
+            const email = $("signupEmail").value.trim().toLowerCase();
+            const password = $("signupPassword").value;
+            const confirm = $("confirmPassword").value;
+
+            if (username.length < 3) {
+                authMessage("Username must contain at least 3 characters.", "error-text");
+                return;
+            }
+
+            if (!validGmail(email)) {
+                authMessage("Please enter a valid Gmail address.", "error-text");
+                return;
+            }
+
+            if (password.length < 8) {
+                authMessage("Password must contain at least 8 characters.", "error-text");
+                return;
+            }
+
+            if (password !== confirm) {
+                checkPasswordMatch();
+                return;
+            }
+
+            busy = true;
+            setBusy("signupButton", true, "Creating Account...");
+
+            try {
+                const { data, error } = await supabaseClient.auth.signUp({
+                    email,
+                    password,
+                    options: {
+                        data: {
+                            username
+                        }
+                    }
+                });
+
+                if (error) throw error;
+
+                if (data.session && data.user) {
+                    await openDashboard(data.user);
+                } else {
+                    $("loginEmail").value = email;
+                    showLogin();
+
+                    authMessage(
+                        "Account created. Please verify your Gmail using the link sent by Supabase, then login.",
+                        "success-text"
+                    );
+                }
+
+            } catch (error) {
+                authMessage(error.message || "Account creation failed.", "error-text");
+
+            } finally {
+                busy = false;
+                setBusy("signupButton", false);
+            }
+        });
+
+        /* ======================================
+           LOGIN
+        ====================================== */
+
+        $("loginForm").addEventListener("submit", async event => {
+            event.preventDefault();
+
+            if (!connectionReady || busy) {
+                authMessage("Supabase connection is required.", "error-text");
+                return;
+            }
+
+            const email = $("loginEmail").value.trim().toLowerCase();
+            const password = $("loginPassword").value;
+
+            if (!validGmail(email)) {
+                authMessage("Please enter a valid Gmail address.", "error-text");
+                return;
+            }
+
+            busy = true;
+            setBusy("loginButton", true, "Logging in...");
+
+            try {
+                const { data, error } = await supabaseClient.auth.signInWithPassword({
+                    email,
+                    password
+                });
+
+                if (error) throw error;
+
+                if (!data.user || !data.session) {
+                    throw new Error("Login could not be completed.");
+                }
+
+                await openDashboard(data.user);
+
+            } catch (error) {
+                authMessage(error.message || "Login failed. Check your Gmail and password.", "error-text");
+
+            } finally {
+                busy = false;
+                setBusy("loginButton", false);
+            }
+        });
+
+        /* ======================================
+           FORGOT PASSWORD
+        ====================================== */
+
+        $("forgotForm").addEventListener("submit", async event => {
+            event.preventDefault();
+
+            if (!connectionReady || busy) {
+                authMessage("Supabase connection is required.", "error-text");
+                return;
+            }
+
+            const email = $("forgotEmail").value.trim().toLowerCase();
+
+            if (!validGmail(email)) {
+                authMessage("Enter a valid Gmail address.", "error-text");
+                return;
+            }
+
+            busy = true;
+            setBusy("resetButton", true, "Sending...");
+
+            try {
+                const redirectTo = window.location.origin + window.location.pathname;
+
+                const { error } = await supabaseClient.auth.resetPasswordForEmail(
+                    email,
+                    {
+                        redirectTo
+                    }
+                );
+
+                if (error) throw error;
+
+                authMessage(
+                    "If an account exists for this Gmail, a password reset link has been sent.",
+                    "success-text"
+                );
+
+            } catch (error) {
+                authMessage(error.message, "error-text");
+
+            } finally {
+                busy = false;
+                setBusy("resetButton", false);
+            }
+        });
+
+        /* ======================================
+           RESET PASSWORD FORM
+        ====================================== */
+
+        function showNewPasswordForm() {
+            recoveryMode = true;
+
+            $("authTabs").classList.add("hidden");
+            $("loginForm").classList.add("hidden");
+            $("signupForm").classList.add("hidden");
+            $("forgotForm").classList.add("hidden");
+            $("newPasswordForm").classList.remove("hidden");
+
+            authMessage("Enter your new password.");
+        }
+
+        function checkNewPasswordMatch() {
+            const first = $("newPassword").value;
+            const second = $("newConfirmPassword").value;
+            const output = $("newPasswordMatch");
+
+            if (!second) {
+                output.textContent = "";
+                return;
+            }
+
+            if (first !== second) {
+                output.textContent = "✕ Passwords do not match.";
+                output.className = "inline-message error-text";
+            } else {
+                output.textContent = "✓ Passwords match.";
+                output.className = "inline-message success-text";
+            }
+        }
+
+        $("newPassword").addEventListener("input", checkNewPasswordMatch);
+        $("newConfirmPassword").addEventListener("input", checkNewPasswordMatch);
+
+        $("newPasswordForm").addEventListener("submit", async event => {
+            event.preventDefault();
+
+            const password = $("newPassword").value;
+            const confirm = $("newConfirmPassword").value;
+
+            if (password.length < 8) {
+                authMessage("Password must contain at least 8 characters.", "error-text");
+                return;
+            }
+
+            if (password !== confirm) {
+                checkNewPasswordMatch();
+                return;
+            }
+
+            try {
+                setBusy("updatePasswordButton", true, "Updating...");
+
+                const { error } = await supabaseClient.auth.updateUser({
+                    password
+                });
+
+                if (error) throw error;
+
+                await supabaseClient.auth.signOut();
+
+                recoveryMode = false;
+                showLogin();
+
+                authMessage("Password updated successfully. You can now login.", "success-text");
+
+            } catch (error) {
+                authMessage(error.message, "error-text");
+
+            } finally {
+                setBusy("updatePasswordButton", false);
+            }
+        });
+
+        /* ======================================
+           OPEN DASHBOARD
+        ====================================== */
+
+        async function openDashboard(user) {
+            currentUser = user;
+
+            $("authSection").classList.add("hidden");
+            $("dashboardSection").classList.remove("hidden");
+
+            const username =
+                user.user_metadata?.username ||
+                user.email.split("@")[0];
+
+            $("welcomeText").textContent = "Welcome back, " + username + "!";
+            $("sidebarUsername").textContent = username;
+            $("sidebarEmail").textContent = user.email;
+            $("userAvatar").textContent = username.charAt(0).toUpperCase();
+
+            $("expenseDate").value = localToday();
+
+            await loadExpenses();
+            renderDashboard();
+        }
+
+        /* ======================================
+           LOAD EXPENSES
+        ====================================== */
+
+        async function loadExpenses() {
+            const { data, error } = await supabaseClient
+                .from("home_expenses")
+                .select("*")
+                .eq("user_id", currentUser.id)
+                .order("expense_date", { ascending: false });
+
+            if (error) throw error;
+
+            expenses = data || [];
+        }
+
+        /* ======================================
+           SAVE EXPENSE
+        ====================================== */
+
+        $("expenseForm").addEventListener("submit", async event => {
+            event.preventDefault();
+
+            if (!currentUser || busy) return;
+
+            const data = {
+                title: $("expenseTitle").value.trim(),
+                amount: Number($("expenseAmount").value),
+                expense_date: $("expenseDate").value,
+                category: $("expenseCategory").value,
+                notes: $("expenseNotes").value.trim()
+            };
+
+            if (!data.title || !Number.isFinite(data.amount) || data.amount <= 0 || !data.expense_date || !data.category) {
+                message("expenseMessage", "Enter valid expense details.", "error-text");
+                return;
+            }
+
+            const wasEditing = editingId !== null;
+
+            busy = true;
+            setBusy("saveExpenseButton", true, "Saving...");
+
+            try {
+                let result;
+
+                if (wasEditing) {
+                    result = await supabaseClient
+                        .from("home_expenses")
+                        .update(data)
+                        .eq("id", editingId)
+                        .eq("user_id", currentUser.id);
+                } else {
+                    result = await supabaseClient
+                        .from("home_expenses")
+                        .insert({
+                            ...data,
+                            user_id: currentUser.id
+                        });
+                }
+
+                if (result.error) throw result.error;
+
+                await loadExpenses();
+                resetExpenseForm();
+                renderDashboard();
+
+                message(
+                    "expenseMessage",
+                    wasEditing ? "Expense updated successfully." : "Expense added successfully.",
+                    "success-text"
+                );
+
+            } catch (error) {
+                message("expenseMessage", error.message, "error-text");
+
+            } finally {
+                busy = false;
+                setBusy("saveExpenseButton", false);
+                updateExpenseButton();
+            }
+        });
+
+        /* ======================================
+           EDIT EXPENSE
+        ====================================== */
+
+        function editExpense(id) {
+            const item = expenses.find(row => String(row.id) === String(id));
+
+            if (!item) return;
+
+            editingId = item.id;
+
+            $("expenseTitle").value = item.title;
+            $("expenseAmount").value = item.amount;
+            $("expenseDate").value = item.expense_date;
+            $("expenseCategory").value = item.category;
+            $("expenseNotes").value = item.notes || "";
+
+            $("expenseFormTitle").textContent = "Edit Expense";
+            $("cancelEditButton").classList.remove("hidden");
+
+            $("addExpensePanel").scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+
+            updateExpenseButton();
+        }
+
+        function resetExpenseForm() {
+            editingId = null;
+            $("expenseForm").reset();
+            $("expenseDate").value = localToday();
+            $("expenseFormTitle").textContent = "＋ Add New Expense";
+            $("cancelEditButton").classList.add("hidden");
+            updateExpenseButton();
+        }
+
+        function updateExpenseButton() {
+            $("saveExpenseButton").textContent =
+                editingId !== null ? "Update Expense" : "Add Expense";
+        }
+
+        $("cancelEditButton").addEventListener("click", resetExpenseForm);
+
+        /* ======================================
+           DELETE EXPENSE
+        ====================================== */
+
+        async function deleteExpense(id) {
+            if (!confirm("Delete this expense permanently?")) return;
+
+            try {
+                const { error } = await supabaseClient
+                    .from("home_expenses")
+                    .delete()
+                    .eq("id", id)
+                    .eq("user_id", currentUser.id);
+
+                if (error) throw error;
+
+                if (String(editingId) === String(id)) {
+                    resetExpenseForm();
+                }
+
+                await loadExpenses();
+                renderDashboard();
+
+            } catch (error) {
+                alert("Unable to delete expense: " + error.message);
+            }
+        }
+
+        /* ======================================
+           TABLE
+        ====================================== */
+
+        function getFilteredExpenses() {
+            const search = $("searchExpense").value.trim().toLowerCase();
+            const category = $("filterCategory").value;
+            const month = $("filterMonth").value;
+
+            return expenses.filter(item => {
+                const matchesSearch =
+                    item.title.toLowerCase().includes(search) ||
+                    item.category.toLowerCase().includes(search) ||
+                    (item.notes || "").toLowerCase().includes(search);
+
+                const matchesCategory =
+                    !category || item.category === category;
+
+                const matchesMonth =
+                    !month || item.expense_date.startsWith(month);
+
+                return matchesSearch && matchesCategory && matchesMonth;
+            }).sort((a, b) => b.expense_date.localeCompare(a.expense_date));
+        }
+
+        function renderTable() {
+            const list = getFilteredExpenses();
+
+            $("historyCount").textContent = list.length + " entries";
+
+            if (!list.length) {
+                $("expenseTable").innerHTML =
+                    '<tr><td colspan="5" class="empty-row">No expenses found.</td></tr>';
+                return;
+            }
+
+            $("expenseTable").innerHTML = list.map(item => `
+        <tr>
+            <td>${escapeHTML(item.expense_date)}</td>
+            <td>
+                <strong>${escapeHTML(item.title)}</strong>
+                ${item.notes ? `<div style="color:var(--muted);font-size:10px;margin-top:4px">${escapeHTML(item.notes)}</div>` : ""}
+            </td>
+            <td>${escapeHTML(item.category)}</td>
+            <td class="amount-cell">${money(item.amount)}</td>
+            <td>
+                <div class="action-buttons">
+                    <button class="edit-btn" data-action="edit" data-id="${escapeHTML(item.id)}">Edit</button>
+                    <button class="delete-btn" data-action="delete" data-id="${escapeHTML(item.id)}">Delete</button>
+                </div>
+            </td>
+        </tr>
+    `).join("");
+        }
+
+        $("expenseTable").addEventListener("click", event => {
+            const button = event.target.closest("button[data-action]");
+            if (!button) return;
+
+            if (button.dataset.action === "edit") {
+                editExpense(button.dataset.id);
+            }
+
+            if (button.dataset.action === "delete") {
+                deleteExpense(button.dataset.id);
+            }
+        });
+
+        /* ======================================
+           CATEGORY BREAKDOWN
+        ====================================== */
+
+        function renderCategories() {
+            const totals = {};
+
+            expenses.forEach(item => {
+                totals[item.category] =
+                    (totals[item.category] || 0) + Number(item.amount);
+            });
+
+            const list = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+
+            if (!list.length) {
+                $("categoryBreakdown").innerHTML =
+                    '<p class="info-text">No expenses added yet.</p>';
+                return;
+            }
+
+            const total = list.reduce((sum, item) => sum + item[1], 0);
+
+            $("categoryBreakdown").innerHTML = list.map(([name, amount]) => {
+                const percent = total ? (amount / total * 100) : 0;
+
+                return `
+            <div class="category-item">
+                <div class="category-info">
+                    <span>${escapeHTML(name)}</span>
+                    <strong>${money(amount)}</strong>
+                </div>
+                <div class="progress">
+                    <span style="width:${percent}%"></span>
+                </div>
+            </div>
+        `;
+            }).join("");
+        }
+
+        /* ======================================
+           DASHBOARD STATS
+        ====================================== */
+
+        function renderDashboard() {
+            const month = localToday().slice(0, 7);
+            const date = localToday();
+
+            const total = expenses.reduce((sum, item) => sum + Number(item.amount), 0);
+
+            const monthly = expenses
+                .filter(item => item.expense_date.startsWith(month))
+                .reduce((sum, item) => sum + Number(item.amount), 0);
+
+            const daily = expenses
+                .filter(item => item.expense_date === date)
+                .reduce((sum, item) => sum + Number(item.amount), 0);
+
+            $("totalExpenses").textContent = money(total);
+            $("monthExpenses").textContent = money(monthly);
+            $("todayExpenses").textContent = money(daily);
+            $("totalEntries").textContent = expenses.length;
+
+            renderCategories();
+            renderTable();
+        }
+
+        /* ======================================
+           SEARCH / FILTER
+        ====================================== */
+
+        $("searchExpense").addEventListener("input", renderTable);
+        $("filterCategory").addEventListener("change", renderTable);
+        $("filterMonth").addEventListener("change", renderTable);
+
+        $("globalSearch").addEventListener("input", () => {
+            $("searchExpense").value = $("globalSearch").value;
+            renderTable();
+        });
+
+        /* ======================================
+           SIDEBAR NAVIGATION
+        ====================================== */
+
+        document.querySelectorAll(".nav-btn").forEach(button => {
+            button.addEventListener("click", () => {
+                document.querySelectorAll(".nav-btn").forEach(btn =>
+                    btn.classList.remove("active")
+                );
+
+                button.classList.add("active");
+
+                const target = $(button.dataset.target);
+
+                target.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+            });
+        });
+
+        /* ======================================
+           LOGOUT
+        ====================================== */
+
+        $("logoutButton").addEventListener("click", async () => {
+            if (!confirm("Are you sure you want to logout?")) return;
+
+            const { error } = await supabaseClient.auth.signOut();
+
+            if (error) {
+                alert(error.message);
+                return;
+            }
+
+            currentUser = null;
+            expenses = [];
+            editingId = null;
+
+            $("dashboardSection").classList.add("hidden");
+            $("authSection").classList.remove("hidden");
+
+            $("loginForm").reset();
+            $("signupForm").reset();
+
+            resetExpenseForm();
+            showLogin();
+        });
+
+        /* ======================================
+           DELETE ACCOUNT
+        ====================================== */
+
+        $("deleteAccountButton").addEventListener("click", () => {
+            $("deleteConfirmation").value = "";
+            message("deleteMessage", "");
+            $("deleteModal").classList.remove("hidden");
+        });
+
+        $("cancelDelete").addEventListener("click", () => {
+            $("deleteModal").classList.add("hidden");
+        });
+
+        $("confirmDelete").addEventListener("click", async () => {
+            if ($("deleteConfirmation").value.trim() !== "DELETE") {
+                message("deleteMessage", "Please type DELETE exactly.", "error-text");
+                return;
+            }
+
+            if (!confirm("This permanently deletes your account and expenses. Continue?")) {
+                return;
+            }
+
+            setBusy("confirmDelete", true, "Deleting...");
+
+            try {
+                const { data: sessionData } = await supabaseClient.auth.getSession();
+                const token = sessionData.session?.access_token;
+
+                if (!token) throw new Error("Your session has expired. Please login again.");
+
+                const { data, error } = await supabaseClient.functions.invoke(
+                    "delete-account",
+                    {
+                        headers: {
+                            Authorization: "Bearer " + token
+                        }
+                    }
+                );
+
+                if (error) throw error;
+
+                if (!data?.success) {
+                    throw new Error(data?.error || "Account deletion failed.");
+                }
+
+                await supabaseClient.auth.signOut();
+
+                alert("Your HomeTracker account has been deleted.");
+
+                location.reload();
+
+            } catch (error) {
+                message("deleteMessage", error.message || "Unable to delete account.", "error-text");
+
+            } finally {
+                setBusy("confirmDelete", false);
+            }
+        });
+
+        /* ======================================
+           SUPABASE AUTH EVENTS
+        ====================================== */
+
+        async function initializeApp() {
+            if (!supabaseClient) {
+                await checkConnection();
+                return;
+            }
+
+            supabaseClient.auth.onAuthStateChange(async (event, session) => {
+                if (event === "PASSWORD_RECOVERY") {
+                    showNewPasswordForm();
+                    return;
+                }
+
+                if (event === "SIGNED_OUT") {
+                    currentUser = null;
+                }
+            });
+
+            const { data } = await supabaseClient.auth.getSession();
+
+            const hash = window.location.hash;
+
+            if (hash.includes("type=recovery")) {
+                showNewPasswordForm();
+                return;
+            }
+
+            if (data.session?.user) {
+                try {
+                    await openDashboard(data.session.user);
+                } catch (error) {
+                    alert("Unable to load your expenses: " + error.message);
+                }
+            }
+
+            await checkConnection();
+        }
+
+        $("expenseDate").value = localToday();
+
+        initializeApp();
+
+    </script>
+</body>
+
+</html>
