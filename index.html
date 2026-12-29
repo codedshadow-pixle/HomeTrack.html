@@ -1005,6 +1005,13 @@
         .module-actions button { border:0; border-radius:9px; padding:10px 13px; font-weight:bold; }
         .module-actions .primary-btn { color:#fff; }
         .module-actions .secondary-btn { color:var(--text); }
+        .module-actions .danger-btn { background:rgba(255,100,124,.14); color:var(--red); border:1px solid rgba(255,100,124,.28); }
+        .room-card input:disabled,.room-card select:disabled { opacity:.72; cursor:not-allowed; }
+        .rent-action-btn { border:1px solid var(--border); background:var(--panel2); color:var(--text); border-radius:7px; padding:7px 9px; margin:2px; font-size:12px; }
+        .rent-action-btn.danger { color:var(--red); }
+        .date-picker-row { display:flex; gap:8px; align-items:center; }
+        .date-picker-row input { flex:1; min-width:0; }
+        .calendar-btn { border:1px solid var(--border); border-radius:8px; padding:10px 12px; color:var(--text); background:#090e20; white-space:nowrap; }
         .language-choice { border:1px solid var(--border); border-radius:12px; background:#090e20; padding:13px; }
         .language-choice label { display:block; margin-bottom:8px; color:var(--muted); font-size:13px; }
         .language-choice select { width:100%; }
@@ -1475,8 +1482,8 @@
                         </div>
                         <div class="table-wrap">
                             <table>
-                                <thead><tr><th>Room</th><th>Month</th><th>Rent</th><th>Status</th><th>Payment Date</th></tr></thead>
-                                <tbody id="rentHistoryTable"><tr><td colspan="5" class="empty-row">No rent records yet.</td></tr></tbody>
+                                <thead><tr><th>Room</th><th>Month</th><th>Rent</th><th>Status</th><th>Payment Date</th><th>Actions</th></tr></thead>
+                                <tbody id="rentHistoryTable"><tr><td colspan="6" class="empty-row">No rent records yet.</td></tr></tbody>
                             </table>
                         </div>
                     </div>
@@ -2478,11 +2485,15 @@
                             </select>
                         </div>
                         <div class="field">
-                            <label>Payment Date (required if received)</label>
-                            <input type="date" class="room-rent-date" value="${escapeHTML(payment?.paid_at || (payment?.status === "Received" ? localToday() : ""))}">
+                            <label>Payment Date (select from calendar when received)</label>
+                            <div class="date-picker-row">
+                                <input type="date" class="room-rent-date" value="${escapeHTML(payment?.paid_at || (payment?.status === "Received" ? localToday() : ""))}" ${payment ? "disabled" : ""}>
+                                <button type="button" class="calendar-btn open-rent-calendar" ${payment ? "disabled" : ""}>📅 Calendar</button>
+                            </div>
                         </div>
                         <div class="module-actions">
-                            <button type="button" class="primary-btn save-room-rent" data-room-id="${escapeHTML(room.id)}">Save Rent</button>
+                            ${payment ? `<button type="button" class="secondary-btn edit-room-rent" data-room-id="${escapeHTML(room.id)}">Edit Rent</button>` : ""}
+                            <button type="button" class="primary-btn save-room-rent" data-room-id="${escapeHTML(room.id)}" ${payment ? "disabled" : ""}>${payment ? "Update Rent" : "Save Rent"}</button>
                             <button type="button" class="secondary-btn delete-room" data-room-id="${escapeHTML(room.id)}">Delete Room</button>
                         </div>
                     </article>`;
@@ -2551,7 +2562,7 @@
             const list = [...rentPayments].sort((a, b) => b.payment_month.localeCompare(a.payment_month));
             $("rentHistoryCount").textContent = list.length + " records";
             if (!list.length) {
-                body.innerHTML = '<tr><td colspan="5" class="empty-row">No rent records yet.</td></tr>';
+                body.innerHTML = '<tr><td colspan="6" class="empty-row">No rent records yet.</td></tr>';
                 return;
             }
             body.innerHTML = list.map(payment => {
@@ -2563,15 +2574,77 @@
                     <td class="amount-cell">${money(payment.amount)}</td>
                     <td><span class="status-pill ${payment.status === "Received" ? "status-received" : "status-pending"}">${escapeHTML(payment.status)}</span></td>
                     <td>${escapeHTML(payment.paid_at || "—")}</td>
+                    <td><button type="button" class="rent-action-btn edit-rent-payment" data-payment-id="${escapeHTML(payment.id)}">Edit</button><button type="button" class="rent-action-btn danger delete-rent-payment" data-payment-id="${escapeHTML(payment.id)}">Delete</button></td>
                 </tr>`;
             }).join("");
             translateHomeTracker(activeLanguage);
         }
 
+        async function deleteRentPayment(paymentId) {
+            const payment = rentPayments.find(item => String(item.id) === String(paymentId));
+            if (!payment || !confirm("Delete this rent payment record?")) return;
+            try {
+                const { error } = await supabaseClient.from("home_rent_payments").delete()
+                    .eq("id", paymentId).eq("user_id", currentUser.id);
+                if (error) throw error;
+                await loadRentData();
+                renderRooms();
+                renderRentHistory();
+                renderBudget();
+                message("rentMessage", "Rent payment record deleted.", "success-text");
+            } catch (error) {
+                message("rentMessage", error.message || "Unable to delete rent payment.", "error-text");
+            }
+        }
+
+        function editRentPayment(paymentId) {
+            const payment = rentPayments.find(item => String(item.id) === String(paymentId));
+            if (!payment) return;
+            const card = [...document.querySelectorAll(".room-card")]
+                .find(item => String(item.dataset.roomId) === String(payment.room_id));
+            if (!card) return;
+            const monthInput = card.querySelector(".room-rent-month");
+            monthInput.value = payment.payment_month;
+            monthInput.dispatchEvent(new Event("change", { bubbles: true }));
+            card.querySelector(".room-rent-amount").value = payment.amount;
+            card.querySelector(".room-rent-status").value = payment.status;
+            card.querySelector(".room-rent-date").value = payment.paid_at || "";
+            card.querySelectorAll(".room-rent-amount,.room-rent-month,.room-rent-status,.room-rent-date,.open-rent-calendar")
+                .forEach(control => control.disabled = false);
+            card.querySelector(".edit-room-rent")?.remove();
+            const saveButton = card.querySelector(".save-room-rent");
+            saveButton.disabled = false;
+            saveButton.textContent = "Update Rent";
+            card.scrollIntoView({ behavior: "smooth", block: "center" });
+            message("rentMessage", "Edit the rent details, then select Update Rent to save.", "success-text");
+        }
+
+        $("rentHistoryTable").addEventListener("click", event => {
+            const editButton = event.target.closest(".edit-rent-payment");
+            const deleteButton = event.target.closest(".delete-rent-payment");
+            if (editButton) editRentPayment(editButton.dataset.paymentId);
+            if (deleteButton) deleteRentPayment(deleteButton.dataset.paymentId);
+        });
+
         $("addRoomButton").addEventListener("click", addRoom);
         $("roomList").addEventListener("click", event => {
             const saveButton = event.target.closest(".save-room-rent");
             const deleteButton = event.target.closest(".delete-room");
+            const editButton = event.target.closest(".edit-room-rent");
+            const calendarButton = event.target.closest(".open-rent-calendar");
+            if (editButton) {
+                const card = editButton.closest(".room-card");
+                card.querySelectorAll(".room-rent-amount,.room-rent-month,.room-rent-status,.room-rent-date,.open-rent-calendar").forEach(control => control.disabled = false);
+                editButton.remove();
+                const save = card.querySelector(".save-room-rent");
+                save.disabled = false;
+                save.textContent = "Update Rent";
+            }
+            if (calendarButton) {
+                const dateInput = calendarButton.closest(".date-picker-row").querySelector("input[type=date]");
+                if (typeof dateInput.showPicker === "function") dateInput.showPicker();
+                else dateInput.focus();
+            }
             if (saveButton) {
                 const card = saveButton.closest(".room-card");
                 saveRoomRent(saveButton.dataset.roomId, card);
@@ -2586,6 +2659,26 @@
                 card.querySelector(".room-rent-amount").value = payment ? payment.amount : "";
                 card.querySelector(".room-rent-status").value = payment?.status || "Pending";
                 card.querySelector(".room-rent-date").value = payment?.paid_at || "";
+                const controls = card.querySelectorAll(".room-rent-amount,.room-rent-status,.room-rent-date,.open-rent-calendar");
+                controls.forEach(control => control.disabled = Boolean(payment));
+                const editButton = card.querySelector(".edit-room-rent");
+                const saveButton = card.querySelector(".save-room-rent");
+                if (payment) {
+                    if (!editButton) {
+                        const edit = document.createElement("button");
+                        edit.type = "button";
+                        edit.className = "secondary-btn edit-room-rent";
+                        edit.dataset.roomId = roomId;
+                        edit.textContent = "Edit Rent";
+                        saveButton.before(edit);
+                    }
+                    saveButton.disabled = true;
+                    saveButton.textContent = "Update Rent";
+                } else {
+                    editButton?.remove();
+                    saveButton.disabled = false;
+                    saveButton.textContent = "Save Rent";
+                }
             }
             if (event.target.classList.contains("room-rent-status")) {
                 const card = event.target.closest(".room-card");
