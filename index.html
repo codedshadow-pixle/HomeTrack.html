@@ -857,6 +857,20 @@
         .dashboard, .main-area, .content, .panel { min-width: 0; }
         input, select, textarea, button { min-height: 42px; }
         input, select, textarea { max-width: 100%; }
+
+        /* Make native date/month calendar icons visible on the dark theme. */
+        input[type="date"],
+        input[type="month"] {
+            color-scheme: dark;
+        }
+
+        input[type="date"]::-webkit-calendar-picker-indicator,
+        input[type="month"]::-webkit-calendar-picker-indicator {
+            filter: invert(1) brightness(1.35);
+            opacity: .95;
+            cursor: pointer;
+        }
+
         .table-wrap { width: 100%; -webkit-overflow-scrolling: touch; }
         .panel, .stat-card, .modal, .auth-card { overflow-wrap: anywhere; }
         .nav-btn, .sidebar-action, .form-buttons button, .modal-actions button,
@@ -1011,7 +1025,12 @@
         .rent-action-btn.danger { color:var(--red); }
         .date-picker-row { display:flex; gap:8px; align-items:center; }
         .date-picker-row input { flex:1; min-width:0; }
-        .calendar-btn { border:1px solid var(--border); border-radius:8px; padding:10px 12px; color:var(--text); background:#090e20; white-space:nowrap; }
+        .calendar-btn { border:1px solid var(--border); border-radius:8px; padding:10px 12px; color:var(--text); background:#090e20; white-space:nowrap; cursor:pointer; min-width:44px; }
+        .calendar-input-wrap { display:flex; align-items:stretch; gap:8px; width:100%; min-width:0; }
+        .calendar-input-wrap input { flex:1; width:100%; min-width:0; }
+        .calendar-icon-btn { flex:0 0 46px; min-width:46px; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border); border-radius:9px; background:#202b48; color:#fff; font-size:21px; line-height:1; cursor:pointer; }
+        .calendar-icon-btn:hover { background:#344568; border-color:var(--accent2); }
+        .calendar-icon-btn:focus-visible { outline:2px solid var(--accent2); outline-offset:2px; }
         .language-choice { border:1px solid var(--border); border-radius:12px; background:#090e20; padding:13px; }
         .language-choice label { display:block; margin-bottom:8px; color:var(--muted); font-size:13px; }
         .language-choice select { width:100%; }
@@ -1307,7 +1326,10 @@
 
                                 <div class="field">
                                     <label>Date</label>
-                                    <input type="date" id="expenseDate" required>
+                                    <div class="date-picker-row">
+                                        <input type="date" id="expenseDate" required>
+                                        <button type="button" class="calendar-btn open-expense-calendar" aria-label="Open expense date calendar">📅</button>
+                                    </div>
                                 </div>
 
                                 <div class="field">
@@ -1405,7 +1427,10 @@
                             <option>Other</option>
                         </select>
 
-                        <input type="month" id="filterMonth">
+                        <div class="calendar-input-wrap">
+                            <input type="month" id="filterMonth" aria-label="Filter expenses by month">
+                            <button type="button" class="calendar-icon-btn open-month-calendar" data-calendar-target="filterMonth" aria-label="Open month calendar" title="Open calendar">📅</button>
+                        </div>
 
                     </div>
 
@@ -1441,7 +1466,10 @@
                         <div class="module-form-grid">
                             <div class="field">
                                 <label for="budgetMonth">Budget Month</label>
-                                <input type="month" id="budgetMonth" required>
+                                <div class="calendar-input-wrap">
+                                    <input type="month" id="budgetMonth" required>
+                                    <button type="button" class="calendar-icon-btn open-month-calendar" data-calendar-target="budgetMonth" aria-label="Open budget month calendar" title="Open calendar">📅</button>
+                                </div>
                             </div>
                             <div class="field">
                                 <label for="budgetAmount">Monthly Budget (₹)</label>
@@ -2180,6 +2208,29 @@
         }
 
         $("cancelEditButton").addEventListener("click", resetExpenseForm);
+
+        // Visible calendar buttons for month selectors (history and budget).
+        document.addEventListener("click", event => {
+            const button = event.target.closest(".open-month-calendar");
+            if (!button) return;
+            const input = $(button.dataset.calendarTarget);
+            if (!input) return;
+            try {
+                if (typeof input.showPicker === "function") input.showPicker();
+                else input.focus();
+            } catch (_) {
+                input.focus();
+            }
+        });
+
+        // Open the native calendar from the visible calendar button.
+        $("expenseForm").addEventListener("click", event => {
+            const button = event.target.closest(".open-expense-calendar");
+            if (!button) return;
+            const dateInput = $("expenseDate");
+            if (typeof dateInput.showPicker === "function") dateInput.showPicker();
+            else dateInput.focus();
+        });
 
         /* ======================================
            DELETE EXPENSE
