@@ -978,6 +978,44 @@
             *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
         }
 
+
+
+        /* ======================================
+           BUDGET, ROOM RENT AND LANGUAGE MODULES
+        ====================================== */
+        .module-panel { margin-top: 22px; }
+        .module-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin:16px 0; }
+        .module-stat { background:var(--panel2); border:1px solid var(--border); border-radius:14px; padding:16px; min-width:0; }
+        .module-stat small { display:block; color:var(--muted); margin-bottom:8px; }
+        .module-stat strong { display:block; font-size:clamp(17px,2vw,23px); overflow-wrap:anywhere; }
+        .module-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+        .module-form-grid .field.full { grid-column:1/-1; }
+        .module-note { color:var(--muted); font-size:12px; line-height:1.6; margin-top:12px; }
+        .room-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:18px; }
+        .room-card { border:1px solid var(--border); background:var(--panel2); border-radius:15px; padding:17px; min-width:0; }
+        .room-card h4 { font-size:16px; margin-bottom:12px; }
+        .room-card .field { margin-bottom:11px; }
+        .room-card .field label { display:block; margin-bottom:7px; color:var(--muted); font-size:12px; }
+        .room-card .field input,.room-card .field select { width:100%; }
+        .rent-history { margin-top:22px; }
+        .status-pill { display:inline-block; padding:5px 9px; border-radius:20px; font-size:11px; font-weight:bold; }
+        .status-received { color:var(--green); background:rgba(54,214,160,.12); }
+        .status-pending { color:var(--yellow); background:rgba(255,198,92,.12); }
+        .module-actions { display:flex; gap:9px; flex-wrap:wrap; margin-top:10px; }
+        .module-actions button { border:0; border-radius:9px; padding:10px 13px; font-weight:bold; }
+        .module-actions .primary-btn { color:#fff; }
+        .module-actions .secondary-btn { color:var(--text); }
+        .language-choice { border:1px solid var(--border); border-radius:12px; background:#090e20; padding:13px; }
+        .language-choice label { display:block; margin-bottom:8px; color:var(--muted); font-size:13px; }
+        .language-choice select { width:100%; }
+        @media(max-width:900px) { .module-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+        @media(max-width:620px) {
+            .module-form-grid,.room-list { grid-template-columns:1fr; }
+            .module-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+            .module-stat { padding:12px; }
+            .module-stat strong { font-size:17px; }
+        }
+
     </style>
 </head>
 
@@ -1049,6 +1087,15 @@
                             required>
                         <button type="button" class="password-toggle" data-toggle="signupPassword">Show</button>
                     </div>
+                </div>
+
+                <div class="field language-choice">
+                    <label for="signupLanguage">Choose Your Language / अपनी भाषा चुनें</label>
+                    <select id="signupLanguage" required>
+                        <option value="en">English</option>
+                        <option value="hi">हिन्दी (Hindi)</option>
+                    </select>
+                    <small class="module-note">You can change this later from Settings.</small>
                 </div>
 
                 <div class="field">
@@ -1139,6 +1186,9 @@
                 <button class="nav-btn active" data-target="dashboardHome">⌂ Dashboard</button>
                 <button class="nav-btn" data-target="addExpensePanel">＋ Add Expense</button>
                 <button class="nav-btn" data-target="historyPanel">▤ Expense History</button>
+                <button class="nav-btn" data-target="budgetPanel">₹ Monthly Budget</button>
+                <button class="nav-btn" data-target="rentPanel">⌂ Room Rent</button>
+                <button class="nav-btn" data-target="settingsPanel">⚙ Settings</button>
             </nav>
 
             <div class="sidebar-bottom">
@@ -1264,13 +1314,12 @@
                                         <option>Water</option>
                                         <option>Gas</option>
                                         <option>Rent</option>
-                                        <option>Mobile (recharge)</option>
-                                        <option>DTH (recharge)</option>
-                                        <option>Internet (recharge)</option>
+                                        <option>Mobile & Internet</option>
                                         <option>Transport</option>
                                         <option>Medical</option>
                                         <option>Education</option>
                                         <option>Shopping</option>
+                                        <option>ATM Withdrawal</option>
                                         <option>Maintenance</option>
                                         <option>Other</option>
                                     </select>
@@ -1344,6 +1393,7 @@
                             <option>Medical</option>
                             <option>Education</option>
                             <option>Shopping</option>
+                            <option>ATM Withdrawal</option>
                             <option>Maintenance</option>
                             <option>Other</option>
                         </select>
@@ -1373,6 +1423,87 @@
                     </div>
 
                 </div>
+
+                <!-- MONTHLY BUDGET -->
+                <section class="panel module-panel" id="budgetPanel">
+                    <div class="panel-heading">
+                        <h3>₹ Monthly Budget</h3>
+                        <small>Plan and track your monthly spending</small>
+                    </div>
+                    <form id="budgetForm">
+                        <div class="module-form-grid">
+                            <div class="field">
+                                <label for="budgetMonth">Budget Month</label>
+                                <input type="month" id="budgetMonth" required>
+                            </div>
+                            <div class="field">
+                                <label for="budgetAmount">Monthly Budget (₹)</label>
+                                <input type="number" id="budgetAmount" min="0" step="0.01" placeholder="Enter monthly budget" required>
+                            </div>
+                        </div>
+                        <div class="module-actions">
+                            <button class="primary-btn" type="submit" id="saveBudgetButton">Save Monthly Budget</button>
+                        </div>
+                    </form>
+                    <div class="module-grid">
+                        <div class="module-stat"><small>Set Budget</small><strong id="budgetTotal">₹0</strong></div>
+                        <div class="module-stat"><small>Spent This Month</small><strong id="budgetSpent">₹0</strong></div>
+                        <div class="module-stat"><small>Rent Received</small><strong id="budgetRentIncome">₹0</strong></div>
+                        <div class="module-stat"><small>Available Balance</small><strong id="budgetAvailable">₹0</strong></div>
+                    </div>
+                    <p class="module-note">All expenses recorded for the selected month are deducted from the budget, including purchases and ATM withdrawals. Received room rent is added to available balance. Pending rent is not counted as income. To avoid double-counting, do not record cash purchases again if you have already recorded the ATM withdrawal.</p>
+                    <div class="page-message" id="budgetMessage"></div>
+                </section>
+
+                <!-- ROOM RENT MANAGEMENT -->
+                <section class="panel module-panel" id="rentPanel">
+                    <div class="panel-heading">
+                        <h3>⌂ Room Rent Management</h3>
+                        <small>Manage rooms, monthly rent and payment status</small>
+                    </div>
+                    <div class="module-actions">
+                        <button class="primary-btn" type="button" id="addRoomButton">＋ Add Room</button>
+                    </div>
+                    <p class="module-note">Rooms are named automatically as Room 1, Room 2, Room 3, and so on. No custom room names are stored.</p>
+                    <div class="room-list" id="roomList">
+                        <p class="info-text">No rooms added yet. Select Add Room to begin.</p>
+                    </div>
+                    <div class="rent-history">
+                        <div class="panel-heading">
+                            <h3>Rent Payment History</h3>
+                            <small id="rentHistoryCount">0 records</small>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr><th>Room</th><th>Month</th><th>Rent</th><th>Status</th><th>Payment Date</th></tr></thead>
+                                <tbody id="rentHistoryTable"><tr><td colspan="5" class="empty-row">No rent records yet.</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="page-message" id="rentMessage"></div>
+                </section>
+
+                <!-- SETTINGS -->
+                <section class="panel module-panel" id="settingsPanel">
+                    <div class="panel-heading">
+                        <h3>⚙ Settings</h3>
+                        <small>Personalize your HomeTracker experience</small>
+                    </div>
+                    <div class="module-form-grid">
+                        <div class="field language-choice">
+                            <label for="settingsLanguage">App Language / ऐप की भाषा</label>
+                            <select id="settingsLanguage">
+                                <option value="en">English</option>
+                                <option value="hi">हिन्दी (Hindi)</option>
+                            </select>
+                            <small class="module-note">Your language preference is saved to your account.</small>
+                        </div>
+                    </div>
+                    <div class="module-actions">
+                        <button class="primary-btn" type="button" id="saveLanguageButton">Save Language</button>
+                    </div>
+                    <div class="page-message" id="settingsMessage"></div>
+                </section>
 
             </div>
 
@@ -1427,6 +1558,10 @@
 
         let currentUser = null;
         let expenses = [];
+        let budgets = [];
+        let rooms = [];
+        let rentPayments = [];
+        let activeLanguage = "en";
         let editingId = null;
         let busy = false;
         let connectionReady = false;
@@ -1675,7 +1810,8 @@
                     password,
                     options: {
                         data: {
-                            username
+                            username,
+                            language: $("signupLanguage").value
                         }
                     }
                 });
@@ -1895,9 +2031,20 @@
             $("userAvatar").textContent = username.charAt(0).toUpperCase();
 
             $("expenseDate").value = localToday();
+            activeLanguage = user.user_metadata?.language || "en";
+            $("settingsLanguage").value = activeLanguage;
+            translateHomeTracker(activeLanguage);
+            $("budgetMonth").value = localToday().slice(0, 7);
 
             await loadExpenses();
+            await loadBudgetData();
+            await loadRoomData();
+            await loadRentData();
             renderDashboard();
+            renderBudget();
+            renderRooms();
+            renderRentHistory();
+            translateHomeTracker(activeLanguage);
         }
 
         /* ======================================
@@ -2187,7 +2334,361 @@
 
             renderCategories();
             renderTable();
+            renderBudget();
         }
+
+        /* ======================================
+           MONTHLY BUDGET DATA AND CALCULATIONS
+        ====================================== */
+
+        function selectedBudgetMonth() {
+            return $("budgetMonth").value || localToday().slice(0, 7);
+        }
+
+        async function loadBudgetData() {
+            const { data, error } = await supabaseClient
+                .from("home_budgets")
+                .select("*")
+                .eq("user_id", currentUser.id);
+            if (error) throw error;
+            budgets = data || [];
+        }
+
+        async function saveMonthlyBudget(event) {
+            event.preventDefault();
+            if (!currentUser || busy) return;
+            const month = selectedBudgetMonth();
+            const amount = Number($("budgetAmount").value);
+            if (!/^\d{4}-\d{2}$/.test(month) || !Number.isFinite(amount) || amount < 0) {
+                message("budgetMessage", "Enter a valid month and budget amount.", "error-text");
+                return;
+            }
+            busy = true;
+            setBusy("saveBudgetButton", true, "Saving...");
+            try {
+                const { error } = await supabaseClient.from("home_budgets").upsert({
+                    user_id: currentUser.id,
+                    budget_month: month,
+                    budget_amount: amount
+                }, { onConflict: "user_id,budget_month" });
+                if (error) throw error;
+                await loadBudgetData();
+                renderBudget();
+                message("budgetMessage", "Monthly budget saved successfully.", "success-text");
+            } catch (error) {
+                message("budgetMessage", error.message || "Unable to save budget.", "error-text");
+            } finally {
+                busy = false;
+                setBusy("saveBudgetButton", false);
+            }
+        }
+
+        function renderBudget() {
+            if (!$("budgetMonth")) return;
+            const month = selectedBudgetMonth();
+            const budget = budgets.find(row => row.budget_month === month);
+            const budgetAmount = Number(budget?.budget_amount || 0);
+            const spent = expenses.filter(row => (row.expense_date || "").startsWith(month))
+                .reduce((sum, row) => sum + Number(row.amount || 0), 0);
+            const rentIncome = rentPayments.filter(row => row.payment_month === month && row.status === "Received")
+                .reduce((sum, row) => sum + Number(row.amount || 0), 0);
+            const available = budgetAmount + rentIncome - spent;
+            $("budgetTotal").textContent = money(budgetAmount);
+            $("budgetSpent").textContent = money(spent);
+            $("budgetRentIncome").textContent = money(rentIncome);
+            $("budgetAvailable").textContent = money(available);
+            $("budgetAvailable").style.color = available < 0 ? "var(--red)" : "var(--green)";
+            $("budgetAmount").value = budget ? budgetAmount : "";
+        }
+
+        $("budgetForm").addEventListener("submit", saveMonthlyBudget);
+        $("budgetMonth").addEventListener("change", () => {
+            renderBudget();
+            renderRooms();
+        });
+
+        /* ======================================
+           ROOM MANAGEMENT
+        ====================================== */
+
+        async function loadRoomData() {
+            const { data, error } = await supabaseClient.from("home_rooms")
+                .select("*").eq("user_id", currentUser.id).order("room_number", { ascending: true });
+            if (error) throw error;
+            rooms = data || [];
+        }
+
+        async function loadRentData() {
+            const { data, error } = await supabaseClient.from("home_rent_payments")
+                .select("*").eq("user_id", currentUser.id)
+                .order("payment_month", { ascending: false });
+            if (error) throw error;
+            rentPayments = data || [];
+        }
+
+        async function addRoom() {
+            if (!currentUser || busy) return;
+            const nextNumber = rooms.reduce((max, room) => Math.max(max, Number(room.room_number) || 0), 0) + 1;
+            busy = true;
+            $("addRoomButton").disabled = true;
+            try {
+                const { error } = await supabaseClient.from("home_rooms").insert({
+                    user_id: currentUser.id,
+                    room_number: nextNumber
+                });
+                if (error) throw error;
+                await loadRoomData();
+                renderRooms();
+                message("rentMessage", `Room ${nextNumber} added successfully.`, "success-text");
+            } catch (error) {
+                message("rentMessage", error.message || "Unable to add room.", "error-text");
+            } finally {
+                busy = false;
+                $("addRoomButton").disabled = false;
+            }
+        }
+
+        function renderRooms() {
+            const host = $("roomList");
+            if (!host) return;
+            if (!rooms.length) {
+                host.innerHTML = '<p class="info-text">No rooms added yet. Select Add Room to begin.</p>';
+                return;
+            }
+            const month = selectedBudgetMonth();
+            host.innerHTML = rooms.map(room => {
+                const payment = rentPayments.find(row => String(row.room_id) === String(room.id) && row.payment_month === month);
+                const roomNumber = Number(room.room_number);
+                return `
+                    <article class="room-card" data-room-id="${escapeHTML(room.id)}">
+                        <h4>Room ${roomNumber}</h4>
+                        <div class="field">
+                            <label>Monthly Rent (₹)</label>
+                            <input type="number" min="0.01" step="0.01" class="room-rent-amount" value="${payment ? Number(payment.amount) : ""}" placeholder="Enter rent amount">
+                        </div>
+                        <div class="field">
+                            <label>Rent Month</label>
+                            <input type="month" class="room-rent-month" value="${escapeHTML(month)}">
+                        </div>
+                        <div class="field">
+                            <label>Payment Status</label>
+                            <select class="room-rent-status">
+                                <option value="Pending" ${payment?.status !== "Received" ? "selected" : ""}>Pending</option>
+                                <option value="Received" ${payment?.status === "Received" ? "selected" : ""}>Received</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>Payment Date (required if received)</label>
+                            <input type="date" class="room-rent-date" value="${escapeHTML(payment?.paid_at || (payment?.status === "Received" ? localToday() : ""))}">
+                        </div>
+                        <div class="module-actions">
+                            <button type="button" class="primary-btn save-room-rent" data-room-id="${escapeHTML(room.id)}">Save Rent</button>
+                            <button type="button" class="secondary-btn delete-room" data-room-id="${escapeHTML(room.id)}">Delete Room</button>
+                        </div>
+                    </article>`;
+            }).join("");
+            translateHomeTracker(activeLanguage);
+        }
+
+        async function saveRoomRent(roomId, card) {
+            const amount = Number(card.querySelector(".room-rent-amount").value);
+            const month = card.querySelector(".room-rent-month").value;
+            const status = card.querySelector(".room-rent-status").value;
+            const paidAt = card.querySelector(".room-rent-date").value || null;
+            if (!Number.isFinite(amount) || amount <= 0 || !/^\d{4}-\d{2}$/.test(month)) {
+                message("rentMessage", "Enter a valid rent amount and month.", "error-text");
+                return;
+            }
+            if (status === "Received" && !paidAt) {
+                message("rentMessage", "Select the payment date for received rent.", "error-text");
+                return;
+            }
+            const button = card.querySelector(".save-room-rent");
+            button.disabled = true;
+            try {
+                const { error } = await supabaseClient.from("home_rent_payments").upsert({
+                    user_id: currentUser.id,
+                    room_id: Number(roomId),
+                    payment_month: month,
+                    amount,
+                    status,
+                    paid_at: status === "Received" ? paidAt : null
+                }, { onConflict: "user_id,room_id,payment_month" });
+                if (error) throw error;
+                await loadRentData();
+                renderRooms();
+                renderRentHistory();
+                renderBudget();
+                message("rentMessage", "Rent details saved successfully.", "success-text");
+            } catch (error) {
+                message("rentMessage", error.message || "Unable to save rent details.", "error-text");
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        async function deleteRoom(roomId) {
+            const room = rooms.find(item => String(item.id) === String(roomId));
+            if (!room || !confirm(`Delete Room ${room.room_number} and its rent history?`)) return;
+            try {
+                const { error } = await supabaseClient.from("home_rooms").delete()
+                    .eq("id", roomId).eq("user_id", currentUser.id);
+                if (error) throw error;
+                await loadRoomData();
+                await loadRentData();
+                renderRooms();
+                renderRentHistory();
+                renderBudget();
+                message("rentMessage", "Room and its rent history deleted.", "success-text");
+            } catch (error) {
+                message("rentMessage", error.message || "Unable to delete room.", "error-text");
+            }
+        }
+
+        function renderRentHistory() {
+            const body = $("rentHistoryTable");
+            if (!body) return;
+            const list = [...rentPayments].sort((a, b) => b.payment_month.localeCompare(a.payment_month));
+            $("rentHistoryCount").textContent = list.length + " records";
+            if (!list.length) {
+                body.innerHTML = '<tr><td colspan="5" class="empty-row">No rent records yet.</td></tr>';
+                return;
+            }
+            body.innerHTML = list.map(payment => {
+                const room = rooms.find(item => String(item.id) === String(payment.room_id));
+                const roomLabel = room ? `Room ${room.room_number}` : "Room";
+                return `<tr>
+                    <td>${escapeHTML(roomLabel)}</td>
+                    <td>${escapeHTML(payment.payment_month)}</td>
+                    <td class="amount-cell">${money(payment.amount)}</td>
+                    <td><span class="status-pill ${payment.status === "Received" ? "status-received" : "status-pending"}">${escapeHTML(payment.status)}</span></td>
+                    <td>${escapeHTML(payment.paid_at || "—")}</td>
+                </tr>`;
+            }).join("");
+            translateHomeTracker(activeLanguage);
+        }
+
+        $("addRoomButton").addEventListener("click", addRoom);
+        $("roomList").addEventListener("click", event => {
+            const saveButton = event.target.closest(".save-room-rent");
+            const deleteButton = event.target.closest(".delete-room");
+            if (saveButton) {
+                const card = saveButton.closest(".room-card");
+                saveRoomRent(saveButton.dataset.roomId, card);
+            }
+            if (deleteButton) deleteRoom(deleteButton.dataset.roomId);
+        });
+        $("roomList").addEventListener("change", event => {
+            if (event.target.classList.contains("room-rent-month")) {
+                const card = event.target.closest(".room-card");
+                const roomId = card.dataset.roomId;
+                const payment = rentPayments.find(row => String(row.room_id) === String(roomId) && row.payment_month === event.target.value);
+                card.querySelector(".room-rent-amount").value = payment ? payment.amount : "";
+                card.querySelector(".room-rent-status").value = payment?.status || "Pending";
+                card.querySelector(".room-rent-date").value = payment?.paid_at || "";
+            }
+            if (event.target.classList.contains("room-rent-status")) {
+                const card = event.target.closest(".room-card");
+                if (event.target.value === "Received" && !card.querySelector(".room-rent-date").value) {
+                    card.querySelector(".room-rent-date").value = localToday();
+                }
+            }
+        });
+
+        /* ======================================
+           LANGUAGE PREFERENCE AND TRANSLATION
+        ====================================== */
+
+        const hindiText = {
+            "Login": "लॉगिन", "Create Account": "खाता बनाएं", "Username": "यूज़रनेम", "Gmail Address": "जीमेल पता",
+            "Password": "पासवर्ड", "Create Password": "पासवर्ड बनाएं", "Confirm Password": "पासवर्ड की पुष्टि करें",
+            "Choose Your Language / अपनी भाषा चुनें": "अपनी भाषा चुनें",
+            "Forgot Password?": "पासवर्ड भूल गए?", "Login to HomeTracker": "HomeTracker में लॉगिन करें", "Send Reset Link": "रीसेट लिंक भेजें",
+            "Dashboard": "डैशबोर्ड", "Add Expense": "खर्च जोड़ें", "Expense History": "खर्च का इतिहास", "Monthly Budget": "मासिक बजट",
+            "Room Rent": "कमरे का किराया", "Settings": "सेटिंग्स", "Delete Account": "खाता हटाएं", "Logout": "लॉगआउट",
+            "Total Expenses": "कुल खर्च", "This Month": "इस महीने", "Today's Expenses": "आज का खर्च", "Total Entries": "कुल एंट्री",
+            "Expense Title": "खर्च का नाम", "Amount (₹)": "राशि (₹)", "Date": "तारीख", "Category": "श्रेणी", "Notes (Optional)": "नोट्स (वैकल्पिक)",
+            "Add New Expense": "नया खर्च जोड़ें", "Category Breakdown": "श्रेणी के अनुसार खर्च", "Recent Expenses": "हाल के खर्च", "All Categories": "सभी श्रेणियां",
+            "Search expenses...": "खर्च खोजें...", "Monthly Budget": "मासिक बजट", "Plan and track your monthly spending": "मासिक खर्च की योजना बनाएं और ट्रैक करें",
+            "Budget Month": "बजट का महीना", "Monthly Budget (₹)": "मासिक बजट (₹)", "Save Monthly Budget": "मासिक बजट सेव करें",
+            "Set Budget": "तय बजट", "Spent This Month": "इस महीने खर्च", "Rent Received": "मिला हुआ किराया", "Available Balance": "उपलब्ध बैलेंस",
+            "Room Rent Management": "कमरे के किराये का प्रबंधन", "Manage rooms, monthly rent and payment status": "कमरे, मासिक किराया और भुगतान स्थिति प्रबंधित करें",
+            "Add Room": "कमरा जोड़ें", "Rent Payment History": "किराया भुगतान इतिहास", "Monthly Rent (₹)": "मासिक किराया (₹)",
+            "Rent Month": "किराये का महीना", "Payment Status": "भुगतान की स्थिति", "Pending": "बाकी", "Received": "मिल गया",
+            "Payment Date (required if received)": "भुगतान की तारीख (मिलने पर जरूरी)", "Save Rent": "किराया सेव करें", "Delete Room": "कमरा हटाएं",
+            "Personalize your HomeTracker experience": "HomeTracker को अपनी पसंद के अनुसार सेट करें", "App Language / ऐप की भाषा": "ऐप की भाषा",
+            "Save Language": "भाषा सेव करें", "Choose Your Language / अपनी भाषा चुनें": "अपनी भाषा चुनें", "Track. Manage. Save.": "ट्रैक करें। प्रबंधित करें। बचत करें।",
+            "ATM Withdrawal": "एटीएम से निकासी", "Mobile (recharge)": "मोबाइल (रिचार्ज)", "DTH (recharge)": "डीटीएच (रिचार्ज)",
+            "Internet (recharge)": "इंटरनेट (रिचार्ज)", "Grocery": "किराने का सामान", "Milk & Dairy": "दूध और डेयरी",
+            "Fruits & Vegetables": "फल और सब्जियां", "Electricity": "बिजली", "Water": "पानी", "Gas": "गैस",
+            "Rent": "किराया", "Transport": "यातायात", "Medical": "चिकित्सा", "Education": "शिक्षा",
+            "Shopping": "खरीदारी", "Maintenance": "रखरखाव", "Other": "अन्य",
+            "Welcome back": "वापसी पर स्वागत है", "Here's your expense overview for today.": "आज के आपके खर्च का विवरण यहां है।",
+            "All recorded expenses": "सभी दर्ज खर्च", "Current month spending": "इस महीने का खर्च", "Today's total": "आज का कुल खर्च",
+            "All expense records": "सभी खर्च रिकॉर्ड", "Select Category": "श्रेणी चुनें", "Title": "नाम", "Actions": "कार्रवाई",
+            "All time": "अब तक", "No expenses added yet.": "अभी तक कोई खर्च नहीं जोड़ा गया।", "No expenses found.": "कोई खर्च नहीं मिला।",
+            "No rooms added yet. Select Add Room to begin.": "अभी कोई कमरा नहीं जोड़ा गया। शुरू करने के लिए कमरा जोड़ें।",
+            "No rent records yet.": "अभी किराये का कोई रिकॉर्ड नहीं है।", "Room": "कमरा", "Month": "महीना", "Rent": "किराया",
+            "Status": "स्थिति", "Payment Date": "भुगतान की तारीख", "0 records": "0 रिकॉर्ड", "records": "रिकॉर्ड",
+            "You can change this later from Settings.": "आप इसे बाद में सेटिंग्स से बदल सकते हैं।",
+            "Your language preference is saved to your account.": "आपकी भाषा की पसंद आपके खाते में सेव होती है।",
+            "Checking Supabase connection...": "Supabase कनेक्शन जांचा जा रहा है...",
+            "Secure account access powered by Supabase.": "Supabase द्वारा सुरक्षित अकाउंट एक्सेस।",
+            "Login and signup require an active Supabase connection.": "लॉगिन और साइनअप के लिए सक्रिय Supabase कनेक्शन जरूरी है।",
+            "No expenses found.": "कोई खर्च नहीं मिला।", "Enter DELETE to confirm": "पुष्टि के लिए DELETE लिखें",
+            "Delete Account?": "खाता हटाएं?", "This permanently deletes your HomeTracker account and associated expense records. This action cannot be undone.": "इससे आपका HomeTracker खाता और उससे जुड़े खर्च के रिकॉर्ड स्थायी रूप से हट जाएंगे। यह कार्रवाई वापस नहीं की जा सकती।",
+            "Show": "दिखाएं", "Hide": "छिपाएं", "Cancel": "रद्द करें", "New Password": "नया पासवर्ड", "Update Password": "पासवर्ड अपडेट करें",
+            "Registered Gmail": "रजिस्टर्ड जीमेल", "Confirm New Password": "नए पासवर्ड की पुष्टि करें", "Enter your Gmail": "अपना जीमेल दर्ज करें",
+            "Enter your registered Gmail": "अपना रजिस्टर्ड जीमेल दर्ज करें", "Choose a username": "यूज़रनेम चुनें", "Minimum 8 characters": "कम से कम 8 अक्षर"
+
+        };
+
+        function translateHomeTracker(language) {
+            activeLanguage = language === "hi" ? "hi" : "en";
+            document.documentElement.lang = activeLanguage;
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+            const nodes = [];
+            while (walker.nextNode()) nodes.push(walker.currentNode);
+            const dictionary = Object.entries(hindiText).sort((a, b) => b[0].length - a[0].length);
+            const reverseDictionary = dictionary.map(([english, hindi]) => [hindi, english]);
+            nodes.forEach(node => {
+                let value = node.nodeValue;
+                if (!value.trim()) return;
+                const pairs = activeLanguage === "hi" ? dictionary : reverseDictionary;
+                pairs.forEach(([from, to]) => {
+                    if (value.includes(from)) value = value.replaceAll(from, to);
+                });
+                node.nodeValue = value;
+            });
+            document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(el => {
+                let value = el.getAttribute("placeholder") || "";
+                const pairs = activeLanguage === "hi" ? dictionary : reverseDictionary;
+                pairs.forEach(([from, to]) => {
+                    if (value.includes(from)) value = value.replaceAll(from, to);
+                });
+                el.setAttribute("placeholder", value);
+            });
+        }
+
+        $("saveLanguageButton").addEventListener("click", async () => {
+            if (!currentUser) return;
+            const language = $("settingsLanguage").value;
+            const button = $("saveLanguageButton");
+            button.disabled = true;
+            try {
+                const { data, error } = await supabaseClient.auth.updateUser({
+                    data: { ...currentUser.user_metadata, language }
+                });
+                if (error) throw error;
+                currentUser = data.user || currentUser;
+                translateHomeTracker(language);
+                message("settingsMessage", language === "hi" ? "भाषा सफलतापूर्वक सेव हो गई।" : "Language saved successfully.", "success-text");
+            } catch (error) {
+                message("settingsMessage", error.message || "Unable to save language.", "error-text");
+            } finally {
+                button.disabled = false;
+            }
+        });
 
         /* ======================================
            SEARCH / FILTER
@@ -2239,6 +2740,9 @@
 
             currentUser = null;
             expenses = [];
+            budgets = [];
+            rooms = [];
+            rentPayments = [];
             editingId = null;
 
             $("dashboardSection").classList.add("hidden");
