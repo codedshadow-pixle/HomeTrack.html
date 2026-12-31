@@ -1042,6 +1042,51 @@
             .module-stat strong { font-size:17px; }
         }
 
+
+        /* HomeTracker clean appearance and settings sub-pages */
+        :root { --bg:#f5f6f8; --panel:#ffffff; --panel2:#f0f2f5; --border:#e3e6eb; --text:#20242b; --muted:#737b87; --accent:#4f6fbd; --accent2:#5274c4; --green:#16865e; --red:#d9485f; --yellow:#a87513; --blue:#3676c8; color-scheme:light; }
+        :root[data-theme="dark"] { --bg:#101318; --panel:#191e26; --panel2:#222a35; --border:#303946; --text:#edf1f6; --muted:#a0aab8; --accent:#7897df; --accent2:#9bb2ee; --green:#49c99a; --red:#ff7185; --yellow:#e8bd62; --blue:#68a8ed; color-scheme:dark; }
+        @media (prefers-color-scheme:dark) { :root[data-theme="system"] { --bg:#101318; --panel:#191e26; --panel2:#222a35; --border:#303946; --text:#edf1f6; --muted:#a0aab8; --accent:#7897df; --accent2:#9bb2ee; --green:#49c99a; --red:#ff7185; --yellow:#e8bd62; --blue:#68a8ed; color-scheme:dark; } }
+        body { background:var(--bg); color:var(--text); }
+        .sidebar { background:var(--panel); border-color:var(--border); }
+        .topbar { background:var(--bg); border-color:var(--border); }
+        .stat-card { background:var(--panel); }
+        .field input,.field select,.field textarea,.history-tools input,.history-tools select,.topbar-search input,.language-choice { background:var(--panel2); color:var(--text); border-color:var(--border); }
+        .tabs { background:var(--panel2); }
+        .tabs button.active,.primary-btn { background:var(--accent); box-shadow:none; }
+        .brand h1 span,.sidebar-brand span { color:var(--accent2); }
+        .brand-icon { background:var(--accent); box-shadow:none; }
+        .nav-btn.active,.nav-btn:hover { color:var(--text); background:var(--panel2); }
+        .progress span { background:var(--accent); }
+        .settings-layout { display:grid; grid-template-columns:minmax(210px, 270px) minmax(0,1fr); gap:22px; align-items:start; }
+        .settings-menu { display:grid; gap:8px; }
+        .settings-item { display:flex; align-items:center; gap:12px; width:100%; min-height:64px; padding:11px 13px; border:1px solid var(--border); border-radius:12px; background:var(--panel); color:var(--text); text-align:left; }
+        .settings-item:hover,.settings-item.active { border-color:var(--accent); background:var(--panel2); }
+        .settings-item.active { box-shadow:inset 3px 0 0 var(--accent); }
+        .settings-item-icon { display:grid; place-items:center; width:38px; height:38px; flex:0 0 38px; border-radius:11px; background:var(--panel2); color:var(--accent); font-size:19px; }
+        .settings-item > span:nth-child(2) { display:grid; gap:5px; flex:1; }
+        .settings-item strong { font-size:13px; }
+        .settings-item small,.settings-account-action small { color:var(--muted); font-size:11px; line-height:1.5; }
+        .settings-detail { min-width:0; min-height:260px; padding:20px; border:1px solid var(--border); border-radius:14px; background:var(--panel); }
+        .settings-detail-heading { margin-bottom:20px; padding-bottom:15px; border-bottom:1px solid var(--border); }
+        .settings-detail-heading h4 { font-size:17px; margin-bottom:5px; }
+        .settings-detail-heading p { color:var(--muted); font-size:12px; }
+        .settings-page { max-width:650px; }
+        .settings-info-card,.settings-account-action { display:flex; align-items:center; gap:14px; padding:16px; border:1px solid var(--border); border-radius:12px; background:var(--panel); }
+        .settings-avatar { display:grid; place-items:center; width:48px; height:48px; border-radius:50%; background:var(--panel2); color:var(--accent); font-size:20px; font-weight:700; }
+        .settings-info-card div,.settings-account-action div { display:grid; gap:5px; }
+        .settings-info-card small { color:var(--muted); font-size:11px; }
+        .settings-info-card strong { font-size:15px; }
+        .settings-form h4 { margin:0 0 16px; font-size:15px; }
+        .settings-form .primary-btn { max-width:230px; }
+        .settings-divider { height:1px; background:var(--border); margin:25px 0; }
+        .settings-account-action { justify-content:space-between; margin-bottom:12px; }
+        .settings-account-action .secondary-btn,.settings-account-action .danger-btn { width:auto; min-width:110px; }
+        .danger-account { border-color:rgba(217,72,95,.35); }
+        .danger-item .settings-item-icon { color:var(--red); }
+        @media(max-width:760px) { .settings-layout { grid-template-columns:1fr; gap:14px; } .settings-menu { grid-template-columns:repeat(2,minmax(0,1fr)); } .settings-item { min-height:58px; gap:8px; padding:9px; } .settings-item-icon { width:32px; height:32px; flex-basis:32px; } .settings-item small { display:none; } .settings-detail { padding:15px; } }
+        @media(max-width:420px) { .settings-menu { grid-template-columns:1fr 1fr; } .settings-item strong { font-size:12px; } .settings-account-action { align-items:flex-start; flex-direction:column; } .settings-account-action button { width:100% !important; } .settings-form .primary-btn { max-width:none; } }
+
     </style>
 </head>
 
@@ -1223,13 +1268,9 @@
                     <div class="avatar" id="userAvatar">U</div>
                     <div>
                         <strong id="sidebarUsername">User</strong>
-                        <small id="sidebarEmail">user@gmail.com</small>
+                        <small id="sidebarEmail" class="hidden"></small>
                     </div>
                 </div>
-
-                <button class="sidebar-action danger" id="deleteAccountButton">
-                    🗑 Delete Account
-                </button>
 
                 <button class="sidebar-action" id="logoutButton">
                     ↪ Logout
@@ -1255,7 +1296,11 @@
 
                 <div class="welcome">
                     <h2 id="welcomeText">Welcome back!</h2>
-                    <p>Here's your expense overview for today.</p>
+                    <p>Expense overview for the selected date.</p>
+                    <div class="field" style="max-width:230px;margin-top:14px">
+                        <label for="overviewDate">View overview date</label>
+                        <input type="date" id="overviewDate">
+                    </div>
                 </div>
 
                 <div class="stats-grid">
@@ -1264,9 +1309,9 @@
                         <div class="stat-top">
                             <span class="stat-icon">₹</span>
                         </div>
-                        <p>Total Expenses</p>
+                        <p>Selected Date Total</p>
                         <h3 id="totalExpenses">₹0</h3>
-                        <small>All recorded expenses</small>
+                        <small>Expenses on selected date</small>
                     </div>
 
                     <div class="stat-card">
@@ -1282,9 +1327,9 @@
                         <div class="stat-top">
                             <span class="stat-icon">✓</span>
                         </div>
-                        <p>Today's Expenses</p>
+                        <p>Selected Date Expenses</p>
                         <h3 id="todayExpenses">₹0</h3>
-                        <small>Today's total</small>
+                        <small>Total for selected date</small>
                     </div>
 
                     <div class="stat-card">
@@ -1293,7 +1338,7 @@
                         </div>
                         <p>Total Entries</p>
                         <h3 id="totalEntries">0</h3>
-                        <small>All expense records</small>
+                        <small>Entries on selected date</small>
                     </div>
 
                 </div>
@@ -1431,6 +1476,10 @@
                             <input type="month" id="filterMonth" aria-label="Filter expenses by month">
                             <button type="button" class="calendar-icon-btn open-month-calendar" data-calendar-target="filterMonth" aria-label="Open month calendar" title="Open calendar">📅</button>
                         </div>
+                        <div class="field" style="min-width:170px">
+                            <label for="filterDate">Specific date</label>
+                            <input type="date" id="filterDate" aria-label="Filter expenses by exact date">
+                        </div>
 
                     </div>
 
@@ -1472,6 +1521,10 @@
                                 </div>
                             </div>
                             <div class="field">
+                                <label for="budgetViewDate">View exact date</label>
+                                <input type="date" id="budgetViewDate" required>
+                            </div>
+                            <div class="field">
                                 <label for="budgetAmount">Monthly Budget (₹)</label>
                                 <input type="number" id="budgetAmount" min="0" step="0.01" placeholder="Enter monthly budget" required>
                             </div>
@@ -1483,6 +1536,7 @@
                     <div class="module-grid">
                         <div class="module-stat"><small>Set Budget</small><strong id="budgetTotal">₹0</strong></div>
                         <div class="module-stat"><small>Spent This Month</small><strong id="budgetSpent">₹0</strong></div>
+                        <div class="module-stat"><small>Expenses on Selected Date</small><strong id="budgetDateSpent">₹0</strong></div>
                         <div class="module-stat"><small>Rent Received</small><strong id="budgetRentIncome">₹0</strong></div>
                         <div class="module-stat"><small>Available Balance</small><strong id="budgetAvailable">₹0</strong></div>
                     </div>
@@ -1499,7 +1553,17 @@
                     <div class="module-actions">
                         <button class="primary-btn" type="button" id="addRoomButton">＋ Add Room</button>
                     </div>
-                    <p class="module-note">Rooms are named automatically as Room 1, Room 2, Room 3, and so on. No custom room names are stored.</p>
+                    <div class="module-form-grid" style="margin:14px 0">
+                        <div class="field" style="max-width:280px">
+                            <label for="rentHistoryMonth">Select rent month</label>
+                            <input type="month" id="rentHistoryMonth">
+                        </div>
+                        <div class="field" style="max-width:280px">
+                            <label for="rentHistoryDate">Select exact date (optional)</label>
+                            <input type="date" id="rentHistoryDate">
+                        </div>
+                    </div>
+                    <p class="module-note">Choose a month to view and manage that month's rent for every room. Rooms are named automatically as Room 1, Room 2, Room 3, and so on.</p>
                     <div class="room-list" id="roomList">
                         <p class="info-text">No rooms added yet. Select Add Room to begin.</p>
                     </div>
@@ -1518,26 +1582,48 @@
                     <div class="page-message" id="rentMessage"></div>
                 </section>
 
-                <!-- SETTINGS -->
+                <!-- SETTINGS: SINGLE-PAGE, DYNAMIC CONTENT LAYOUT -->
                 <section class="panel module-panel" id="settingsPanel">
-                    <div class="panel-heading">
-                        <h3>⚙ Settings</h3>
-                        <small>Personalize your HomeTracker experience</small>
-                    </div>
-                    <div class="module-form-grid">
-                        <div class="field language-choice">
-                            <label for="settingsLanguage">App Language / ऐप की भाषा</label>
-                            <select id="settingsLanguage">
-                                <option value="en">English</option>
-                                <option value="hi">हिन्दी (Hindi)</option>
-                            </select>
-                            <small class="module-note">Your language preference is saved to your account.</small>
+                    <div class="settings-heading">
+                        <div class="panel-heading">
+                            <h3>⚙ Settings</h3>
+                            <small>Manage your HomeTracker preferences</small>
                         </div>
                     </div>
-                    <div class="module-actions">
-                        <button class="primary-btn" type="button" id="saveLanguageButton">Save Language</button>
+                    <button type="button" id="deleteAccountButton" class="hidden" aria-hidden="true" tabindex="-1"></button>
+                    <div class="settings-layout">
+                        <nav class="settings-menu" aria-label="Settings categories">
+                            <button type="button" class="settings-item active" data-settings-page="profile"><span class="settings-item-icon">◉</span><span><strong>Profile</strong><small>View your account username</small></span></button>
+                            <button type="button" class="settings-item" data-settings-page="appearance"><span class="settings-item-icon">◐</span><span><strong>Appearance</strong><small>Choose light, dark or system theme</small></span></button>
+                            <button type="button" class="settings-item" data-settings-page="language"><span class="settings-item-icon">文</span><span><strong>Language</strong><small>Change the app language</small></span></button>
+                            <button type="button" class="settings-item" data-settings-page="security"><span class="settings-item-icon">⌑</span><span><strong>Security</strong><small>Change your email or password</small></span></button>
+                            <button type="button" class="settings-item danger-item" data-settings-page="account"><span class="settings-item-icon">⚙</span><span><strong>Account</strong><small>Logout or permanently delete account</small></span></button>
+                        </nav>
+                        <div class="settings-detail" aria-live="polite">
+                            <div class="settings-detail-heading"><h4 id="settingsDetailTitle">Profile</h4><p id="settingsDetailSubtitle">Your account information</p></div>
+                            <div class="settings-page" id="settingsPage-profile">
+                                <div class="settings-info-card"><span class="settings-avatar" id="settingsAvatar">U</span><div><small>Username</small><strong id="settingsUsername">User</strong></div></div>
+                                <p class="module-note">Your username is fixed and cannot be changed from Settings.</p>
+                            </div>
+                            <div class="settings-page hidden" id="settingsPage-appearance">
+                                <div class="field language-choice"><label for="themePreference">App appearance</label><select id="themePreference"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System default</option></select><small class="module-note">System default follows your device appearance.</small></div>
+                            </div>
+                            <div class="settings-page hidden" id="settingsPage-language">
+                                <div class="field language-choice"><label for="settingsLanguage">App Language / ऐप की भाषा</label><select id="settingsLanguage"><option value="en">English</option><option value="hi">हिन्दी (Hindi)</option></select><small class="module-note">Your language preference is saved to your account.</small></div>
+                                <div class="module-actions"><button class="primary-btn" type="button" id="saveLanguageButton">Save Language</button></div>
+                                <div class="page-message" id="settingsMessage"></div>
+                            </div>
+                            <div class="settings-page hidden" id="settingsPage-security">
+                                <form id="changeEmailForm" class="settings-form"><h4>Change email address</h4><div class="field"><label for="newEmail">New email address</label><input type="email" id="newEmail" placeholder="Enter new email address" required></div><div class="field"><label for="emailCurrentPassword">Current password</label><input type="password" id="emailCurrentPassword" placeholder="Enter current password" required></div><button class="primary-btn" type="submit" id="changeEmailButton">Update email</button><div class="page-message" id="emailMessage"></div></form>
+                                <div class="settings-divider"></div>
+                                <form id="changePasswordForm" class="settings-form"><h4>Change password</h4><div class="field"><label for="currentPassword">Current password</label><input type="password" id="currentPassword" placeholder="Enter current password" required></div><div class="field"><label for="replacementPassword">New password</label><input type="password" id="replacementPassword" minlength="8" placeholder="At least 8 characters" required></div><div class="field"><label for="confirmReplacementPassword">Confirm new password</label><input type="password" id="confirmReplacementPassword" minlength="8" placeholder="Re-enter new password" required></div><button class="primary-btn" type="submit" id="changePasswordButton">Update password</button><div class="page-message" id="passwordMessage"></div></form>
+                            </div>
+                            <div class="settings-page hidden" id="settingsPage-account">
+                                <div class="settings-account-action"><div><strong>Logout</strong><small>Sign out of your HomeTracker account on this device.</small></div><button type="button" class="secondary-btn" id="settingsLogoutButton">Logout</button></div>
+                                <div class="settings-account-action danger-account"><div><strong>Delete account</strong><small>Permanently delete your account and associated records.</small></div><button type="button" class="danger-btn" id="settingsDeleteButton">Delete account</button></div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="page-message" id="settingsMessage"></div>
                 </section>
 
             </div>
@@ -2062,14 +2148,24 @@
 
             $("welcomeText").textContent = "Welcome back, " + username + "!";
             $("sidebarUsername").textContent = username;
-            $("sidebarEmail").textContent = user.email;
+            $("sidebarEmail").textContent = "";
             $("userAvatar").textContent = username.charAt(0).toUpperCase();
+            $("settingsUsername").textContent = username;
+            $("settingsAvatar").textContent = username.charAt(0).toUpperCase();
+            applyTheme(localStorage.getItem("hometracker-theme") || "light");
+            $("themePreference").value = localStorage.getItem("hometracker-theme") || "light";
 
             $("expenseDate").value = localToday();
+            $("overviewDate").value = localToday();
+            $("filterDate").value = "";
+            $("filterMonth").value = "";
+            $("rentHistoryMonth").value = localToday().slice(0, 7);
+            $("rentHistoryDate").value = localToday();
             activeLanguage = user.user_metadata?.language || "en";
             $("settingsLanguage").value = activeLanguage;
             translateHomeTracker(activeLanguage);
             $("budgetMonth").value = localToday().slice(0, 7);
+            $("budgetViewDate").value = localToday();
 
             await loadExpenses();
             await loadBudgetData();
@@ -2185,9 +2281,9 @@
             $("expenseFormTitle").textContent = "Edit Expense";
             $("cancelEditButton").classList.remove("hidden");
 
-            $("addExpensePanel").scrollIntoView({
-                behavior: "smooth",
-                block: "center"
+            showMainPage("addExpensePanel");
+            document.querySelectorAll(".nav-btn").forEach(btn => {
+                btn.classList.toggle("active", btn.dataset.target === "addExpensePanel");
             });
 
             updateExpenseButton();
@@ -2268,6 +2364,7 @@
             const search = $("searchExpense").value.trim().toLowerCase();
             const category = $("filterCategory").value;
             const month = $("filterMonth").value;
+            const date = $("filterDate").value;
 
             return expenses.filter(item => {
                 const matchesSearch =
@@ -2280,8 +2377,9 @@
 
                 const matchesMonth =
                     !month || item.expense_date.startsWith(month);
+                const matchesDate = !date || item.expense_date === date;
 
-                return matchesSearch && matchesCategory && matchesMonth;
+                return matchesSearch && matchesCategory && matchesMonth && matchesDate;
             }).sort((a, b) => b.expense_date.localeCompare(a.expense_date));
         }
 
@@ -2335,7 +2433,8 @@
         function renderCategories() {
             const totals = {};
 
-            expenses.forEach(item => {
+            const selectedDate = $("overviewDate")?.value || localToday();
+            expenses.filter(item => item.expense_date === selectedDate).forEach(item => {
                 totals[item.category] =
                     (totals[item.category] || 0) + Number(item.amount);
             });
@@ -2372,10 +2471,11 @@
         ====================================== */
 
         function renderDashboard() {
-            const month = localToday().slice(0, 7);
-            const date = localToday();
+            const date = $("overviewDate")?.value || localToday();
+            const month = date.slice(0, 7);
 
-            const total = expenses.reduce((sum, item) => sum + Number(item.amount), 0);
+            const total = expenses.filter(item => item.expense_date === date)
+                .reduce((sum, item) => sum + Number(item.amount), 0);
 
             const monthly = expenses
                 .filter(item => item.expense_date.startsWith(month))
@@ -2388,7 +2488,7 @@
             $("totalExpenses").textContent = money(total);
             $("monthExpenses").textContent = money(monthly);
             $("todayExpenses").textContent = money(daily);
-            $("totalEntries").textContent = expenses.length;
+            $("totalEntries").textContent = expenses.filter(item => item.expense_date === date).length;
 
             renderCategories();
             renderTable();
@@ -2448,11 +2548,15 @@
             const budgetAmount = Number(budget?.budget_amount || 0);
             const spent = expenses.filter(row => (row.expense_date || "").startsWith(month))
                 .reduce((sum, row) => sum + Number(row.amount || 0), 0);
-            const rentIncome = rentPayments.filter(row => row.payment_month === month && row.status === "Received")
+            const rentIncome = rentPayments.filter(row => row.payment_month === month && row.status === "Received" && (!row.paid_at || row.paid_at <= ($("budgetViewDate")?.value || localToday())))
+                .reduce((sum, row) => sum + Number(row.amount || 0), 0);
+            const selectedDate = $("budgetViewDate")?.value || localToday();
+            const dateSpent = expenses.filter(row => row.expense_date === selectedDate)
                 .reduce((sum, row) => sum + Number(row.amount || 0), 0);
             const available = budgetAmount + rentIncome - spent;
             $("budgetTotal").textContent = money(budgetAmount);
             $("budgetSpent").textContent = money(spent);
+            $("budgetDateSpent").textContent = money(dateSpent);
             $("budgetRentIncome").textContent = money(rentIncome);
             $("budgetAvailable").textContent = money(available);
             $("budgetAvailable").style.color = available < 0 ? "var(--red)" : "var(--green)";
@@ -2460,9 +2564,13 @@
         }
 
         $("budgetForm").addEventListener("submit", saveMonthlyBudget);
-        $("budgetMonth").addEventListener("change", () => {
-            renderBudget();
-            renderRooms();
+        $("budgetMonth").addEventListener("change", renderBudget);
+        $("budgetViewDate").addEventListener("change", () => {
+            const date = $("budgetViewDate").value;
+            if (date) {
+                $("budgetMonth").value = date.slice(0, 7);
+                renderBudget();
+            }
         });
 
         /* ======================================
@@ -2513,7 +2621,7 @@
                 host.innerHTML = '<p class="info-text">No rooms added yet. Select Add Room to begin.</p>';
                 return;
             }
-            const month = selectedBudgetMonth();
+            const month = $("rentHistoryMonth")?.value || localToday().slice(0, 7);
             host.innerHTML = rooms.map(room => {
                 const payment = rentPayments.find(row => String(row.room_id) === String(room.id) && row.payment_month === month);
                 const roomNumber = Number(room.room_number);
@@ -2610,7 +2718,11 @@
         function renderRentHistory() {
             const body = $("rentHistoryTable");
             if (!body) return;
-            const list = [...rentPayments].sort((a, b) => b.payment_month.localeCompare(a.payment_month));
+            const selectedMonth = $("rentHistoryMonth")?.value || "";
+            const selectedDate = $("rentHistoryDate")?.value || "";
+            const list = [...rentPayments]
+                .filter(payment => (!selectedMonth || payment.payment_month === selectedMonth) && (!selectedDate || payment.paid_at === selectedDate))
+                .sort((a, b) => b.payment_month.localeCompare(a.payment_month));
             $("rentHistoryCount").textContent = list.length + " records";
             if (!list.length) {
                 body.innerHTML = '<tr><td colspan="6" class="empty-row">No rent records yet.</td></tr>';
@@ -2841,6 +2953,13 @@
         $("searchExpense").addEventListener("input", renderTable);
         $("filterCategory").addEventListener("change", renderTable);
         $("filterMonth").addEventListener("change", renderTable);
+        $("filterDate").addEventListener("change", renderTable);
+        $("overviewDate").addEventListener("change", renderDashboard);
+        $("rentHistoryMonth").addEventListener("change", () => {
+            renderRooms();
+            renderRentHistory();
+        });
+        $("rentHistoryDate").addEventListener("change", renderRentHistory);
 
         $("globalSearch").addEventListener("input", () => {
             $("searchExpense").value = $("globalSearch").value;
@@ -2851,21 +2970,130 @@
            SIDEBAR NAVIGATION
         ====================================== */
 
+        // Keep each main module in its own page view. Only the selected view is visible.
+        (function buildSeparateMainViews() {
+            const dashboardHome = $("dashboardHome");
+            const addExpensePanel = $("addExpensePanel");
+            const contentGrid = dashboardHome.querySelector(".content-grid");
+            const modules = ["historyPanel", "budgetPanel", "rentPanel", "settingsPanel"];
+
+            function makeView(id, className = "") {
+                const view = document.createElement("div");
+                view.className = "content page-view hidden " + className;
+                view.id = id;
+                dashboardHome.parentNode.insertBefore(view, dashboardHome.nextSibling);
+                return view;
+            }
+
+            const addExpenseView = makeView("addExpenseView");
+            if (addExpensePanel) addExpenseView.appendChild(addExpensePanel);
+            if (contentGrid) contentGrid.style.gridTemplateColumns = "minmax(0, 1fr)";
+
+            modules.forEach(id => {
+                const panel = $(id);
+                if (!panel) return;
+                const view = makeView(id + "View");
+                view.appendChild(panel);
+            });
+
+            // Overview contains only its summary and category breakdown.
+            dashboardHome.classList.add("page-view");
+        })();
+
+        const mainPageTargets = {
+            dashboardHome: "dashboardHome",
+            addExpensePanel: "addExpenseView",
+            historyPanel: "historyPanelView",
+            budgetPanel: "budgetPanelView",
+            rentPanel: "rentPanelView",
+            settingsPanel: "settingsPanelView"
+        };
+
+        function showMainPage(targetKey) {
+            const viewId = mainPageTargets[targetKey] || "dashboardHome";
+            document.querySelectorAll(".main-area .page-view").forEach(view => {
+                view.classList.toggle("hidden", view.id !== viewId);
+            });
+            if (targetKey === "settingsPanel") showSettingsHome();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
         document.querySelectorAll(".nav-btn").forEach(button => {
             button.addEventListener("click", () => {
-                document.querySelectorAll(".nav-btn").forEach(btn =>
-                    btn.classList.remove("active")
-                );
-
+                document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.remove("active"));
                 button.classList.add("active");
-
-                const target = $(button.dataset.target);
-
-                target.scrollIntoView({
-                    behavior: "smooth",
-                    block: "start"
-                });
+                showMainPage(button.dataset.target);
             });
+        });
+
+        function showSettingsHome() {
+            selectSettingsSection("profile");
+        }
+        function selectSettingsSection(page) {
+            const titles = {
+                profile: ["Profile", "Your account information"],
+                appearance: ["Appearance", "Choose how HomeTracker looks"],
+                language: ["Language", "Choose your preferred app language"],
+                security: ["Security", "Manage your sign-in details"],
+                account: ["Account", "Manage your HomeTracker account"]
+            };
+            document.querySelectorAll(".settings-page").forEach(item => item.classList.add("hidden"));
+            document.querySelectorAll("[data-settings-page]").forEach(item => item.classList.toggle("active", item.dataset.settingsPage === page));
+            const selected = $("settingsPage-" + page);
+            if (selected) selected.classList.remove("hidden");
+            $("settingsDetailTitle").textContent = (titles[page] || titles.profile)[0];
+            $("settingsDetailSubtitle").textContent = (titles[page] || titles.profile)[1];
+        }
+        document.querySelectorAll("[data-settings-page]").forEach(button => button.addEventListener("click", () => selectSettingsSection(button.dataset.settingsPage)));
+
+        function applyTheme(theme) {
+            const selected = ["light", "dark", "system"].includes(theme) ? theme : "light";
+            document.documentElement.dataset.theme = selected;
+        }
+        $("themePreference").addEventListener("change", event => {
+            const theme = event.target.value;
+            localStorage.setItem("hometracker-theme", theme);
+            applyTheme(theme);
+        });
+        $("settingsLogoutButton").addEventListener("click", () => $("logoutButton").click());
+        $("settingsDeleteButton").addEventListener("click", () => $("deleteAccountButton").click());
+
+        $("changeEmailForm").addEventListener("submit", async event => {
+            event.preventDefault();
+            if (!currentUser || !supabaseClient) return;
+            const email = $("newEmail").value.trim();
+            const password = $("emailCurrentPassword").value;
+            const button = $("changeEmailButton");
+            button.disabled = true;
+            try {
+                const { error: verifyError } = await supabaseClient.auth.signInWithPassword({ email: currentUser.email, password });
+                if (verifyError) throw new Error("Current password is incorrect.");
+                const { error } = await supabaseClient.auth.updateUser({ email });
+                if (error) throw error;
+                message("emailMessage", "Email update requested. Check your inbox to confirm the new address.", "success-text");
+                $("changeEmailForm").reset();
+            } catch (error) { message("emailMessage", error.message || "Unable to update email.", "error-text"); }
+            finally { button.disabled = false; }
+        });
+        $("changePasswordForm").addEventListener("submit", async event => {
+            event.preventDefault();
+            if (!currentUser || !supabaseClient) return;
+            const current = $("currentPassword").value;
+            const next = $("replacementPassword").value;
+            const confirmNext = $("confirmReplacementPassword").value;
+            const button = $("changePasswordButton");
+            if (next.length < 8) return message("passwordMessage", "New password must be at least 8 characters.", "error-text");
+            if (next !== confirmNext) return message("passwordMessage", "New passwords do not match.", "error-text");
+            button.disabled = true;
+            try {
+                const { error: verifyError } = await supabaseClient.auth.signInWithPassword({ email: currentUser.email, password: current });
+                if (verifyError) throw new Error("Current password is incorrect.");
+                const { error } = await supabaseClient.auth.updateUser({ password: next });
+                if (error) throw error;
+                message("passwordMessage", "Password updated successfully.", "success-text");
+                $("changePasswordForm").reset();
+            } catch (error) { message("passwordMessage", error.message || "Unable to update password.", "error-text"); }
+            finally { button.disabled = false; }
         });
 
         /* ======================================
@@ -3001,6 +3229,7 @@
             await checkConnection();
         }
 
+        applyTheme(localStorage.getItem("hometracker-theme") || "light");
         $("expenseDate").value = localToday();
 
         initializeApp();
