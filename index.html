@@ -1325,11 +1325,29 @@
 
                     <div class="stat-card">
                         <div class="stat-top">
+                            <span class="stat-icon">↻</span>
+                        </div>
+                        <p>Carry Forward</p>
+                        <h3 id="carryForwardBalance">₹0</h3>
+                        <small>Remaining balance from previous months</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-top">
                             <span class="stat-icon">✓</span>
                         </div>
                         <p>Selected Date Expenses</p>
                         <h3 id="todayExpenses">₹0</h3>
                         <small>Total for selected date</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-icon">₹</span>
+                        </div>
+                        <p>Available Balance</p>
+                        <h3 id="dashboardAvailableBalance">₹0</h3>
+                        <small>Carry forward + this month's budget and rent − spending</small>
                     </div>
 
                     <div class="stat-card">
@@ -1526,11 +1544,11 @@
                             </div>
                             <div class="field">
                                 <label for="budgetAmount">Monthly Budget (₹)</label>
-                                <input type="number" id="budgetAmount" min="0" step="0.01" placeholder="Enter monthly budget" required>
+                                <input type="number" id="budgetAmount" min="0" step="0.01" placeholder="Add amount to available balance" required>
                             </div>
                         </div>
                         <div class="module-actions">
-                            <button class="primary-btn" type="submit" id="saveBudgetButton">Save Monthly Budget</button>
+                            <button class="primary-btn" type="submit" id="saveBudgetButton">Add to Budget</button>
                         </div>
                     </form>
                     <div class="module-grid">
@@ -1540,7 +1558,7 @@
                         <div class="module-stat"><small>Rent Received</small><strong id="budgetRentIncome">₹0</strong></div>
                         <div class="module-stat"><small>Available Balance</small><strong id="budgetAvailable">₹0</strong></div>
                     </div>
-                    <p class="module-note">All expenses recorded for the selected month are deducted from the budget, including purchases and ATM withdrawals. Received room rent is added to available balance. Pending rent is not counted as income. To avoid double-counting, do not record cash purchases again if you have already recorded the ATM withdrawal.</p>
+                    <p class="module-note">Previous month's remaining balance carries forward automatically. Any new amount added here is added on top of that balance. All expenses recorded for the selected month are deducted, including purchases and ATM withdrawals. Received room rent is added to available balance. Pending rent is not counted as income. To avoid double-counting, do not record cash purchases again if you have already recorded the ATM withdrawal.</p>
                     <div class="page-message" id="budgetMessage"></div>
                 </section>
 
@@ -1702,61 +1720,6 @@
                 date.getTime() - date.getTimezoneOffset() * 60000
             ).toISOString().slice(0, 10);
         }
-
-        // Keep default date/month selectors in sync with the user's local calendar.
-        // A manually selected historical date is preserved; only values that still
-        // match the previous automatic default are advanced at local midnight.
-        let lastAutomaticDate = localToday();
-        let midnightUpdateTimer = null;
-
-        function syncAutomaticCalendarDefaults() {
-            const today = localToday();
-            if (today === lastAutomaticDate) return;
-            const previousDate = lastAutomaticDate;
-            const previousMonth = previousDate.slice(0, 7);
-            const currentMonth = today.slice(0, 7);
-            const setIfStillAutomatic = (id, oldValue, newValue) => {
-                const element = $(id);
-                if (element && element.value === oldValue) element.value = newValue;
-            };
-
-            setIfStillAutomatic("overviewDate", previousDate, today);
-            setIfStillAutomatic("expenseDate", previousDate, today);
-            setIfStillAutomatic("budgetViewDate", previousDate, today);
-            setIfStillAutomatic("rentHistoryDate", previousDate, today);
-            setIfStillAutomatic("budgetMonth", previousMonth, currentMonth);
-            setIfStillAutomatic("rentHistoryMonth", previousMonth, currentMonth);
-
-            // Advance untouched, automatically populated payment-date fields too.
-            document.querySelectorAll(".room-rent-date:not(:disabled)").forEach(input => {
-                if (input.value === previousDate) input.value = today;
-            });
-
-            lastAutomaticDate = today;
-            if ($("dashboardSection") && !$ ("dashboardSection").classList.contains("hidden")) {
-                renderDashboard();
-                renderBudget();
-                renderRooms();
-                renderRentHistory();
-            }
-        }
-
-        function scheduleMidnightCalendarUpdate() {
-            if (midnightUpdateTimer) clearTimeout(midnightUpdateTimer);
-            const now = new Date();
-            const nextMidnight = new Date(now);
-            nextMidnight.setHours(24, 0, 0, 50);
-            midnightUpdateTimer = setTimeout(() => {
-                syncAutomaticCalendarDefaults();
-                scheduleMidnightCalendarUpdate();
-            }, Math.max(1000, nextMidnight.getTime() - now.getTime()));
-        }
-
-        document.addEventListener("visibilitychange", () => {
-            if (!document.hidden) syncAutomaticCalendarDefaults();
-        });
-        window.addEventListener("focus", syncAutomaticCalendarDefaults);
-        scheduleMidnightCalendarUpdate();
 
         function message(id, text, type = "info-text") {
             $(id).textContent = text;
@@ -2193,8 +2156,6 @@
 
         async function openDashboard(user) {
             currentUser = user;
-            lastAutomaticDate = localToday();
-            scheduleMidnightCalendarUpdate();
 
             $("authSection").classList.add("hidden");
             $("dashboardSection").classList.remove("hidden");
@@ -2547,6 +2508,20 @@
             $("todayExpenses").textContent = money(daily);
             $("totalEntries").textContent = expenses.filter(item => item.expense_date === date).length;
 
+            const carryForward = calculateCarryForward(month);
+            const currentMonthBudget = Number(
+                budgets.find(row => row.budget_month === month)?.budget_amount || 0
+            );
+            const currentMonthRent = rentPayments
+                .filter(row => row.payment_month === month && row.status === "Received" &&
+                    (!row.paid_at || row.paid_at.slice(0, 10) <= date))
+                .reduce((sum, row) => sum + Number(row.amount || 0), 0);
+            const availableBalance = carryForward + currentMonthBudget + currentMonthRent - monthly;
+            $("carryForwardBalance").textContent = money(carryForward);
+            $("carryForwardBalance").style.color = carryForward < 0 ? "var(--red)" : "var(--green)";
+            $("dashboardAvailableBalance").textContent = money(availableBalance);
+            $("dashboardAvailableBalance").style.color = availableBalance < 0 ? "var(--red)" : "var(--green)";
+
             renderCategories();
             renderTable();
             renderBudget();
@@ -2569,29 +2544,51 @@
             budgets = data || [];
         }
 
+        function calculateCarryForward(targetMonth) {
+            const previousBudgets = budgets
+                .filter(row => row.budget_month < targetMonth)
+                .reduce((sum, row) => sum + Number(row.budget_amount || 0), 0);
+
+            const previousExpenses = expenses
+                .filter(row => (row.expense_date || "").slice(0, 7) < targetMonth)
+                .reduce((sum, row) => sum + Number(row.amount || 0), 0);
+
+            const previousRent = rentPayments
+                .filter(row => row.status === "Received" &&
+                    row.payment_month < targetMonth &&
+                    (!row.paid_at || row.paid_at.slice(0, 10) < targetMonth + "-01"))
+                .reduce((sum, row) => sum + Number(row.amount || 0), 0);
+
+            return previousBudgets + previousRent - previousExpenses;
+        }
+
         async function saveMonthlyBudget(event) {
             event.preventDefault();
             if (!currentUser || busy) return;
             const month = selectedBudgetMonth();
-            const amount = Number($("budgetAmount").value);
-            if (!/^\d{4}-\d{2}$/.test(month) || !Number.isFinite(amount) || amount < 0) {
-                message("budgetMessage", "Enter a valid month and budget amount.", "error-text");
+            const rawAmount = $("budgetAmount").value.trim();
+            const amount = Number(rawAmount);
+            if (!/^\d{4}-\d{2}$/.test(month) || rawAmount === "" || !Number.isFinite(amount) || amount <= 0) {
+                message("budgetMessage", "Enter a valid amount greater than zero to add to this month's balance.", "error-text");
                 return;
             }
             busy = true;
-            setBusy("saveBudgetButton", true, "Saving...");
+            setBusy("saveBudgetButton", true, "Adding...");
             try {
+                const existing = budgets.find(row => row.budget_month === month);
+                const updatedAmount = Number(existing?.budget_amount || 0) + amount;
                 const { error } = await supabaseClient.from("home_budgets").upsert({
                     user_id: currentUser.id,
                     budget_month: month,
-                    budget_amount: amount
+                    budget_amount: updatedAmount
                 }, { onConflict: "user_id,budget_month" });
                 if (error) throw error;
                 await loadBudgetData();
+                $("budgetAmount").value = "";
                 renderBudget();
-                message("budgetMessage", "Monthly budget saved successfully.", "success-text");
+                message("budgetMessage", money(amount) + " added to this month's available budget.", "success-text");
             } catch (error) {
-                message("budgetMessage", error.message || "Unable to save budget.", "error-text");
+                message("budgetMessage", error.message || "Unable to add budget.", "error-text");
             } finally {
                 busy = false;
                 setBusy("saveBudgetButton", false);
@@ -2602,22 +2599,23 @@
             if (!$("budgetMonth")) return;
             const month = selectedBudgetMonth();
             const budget = budgets.find(row => row.budget_month === month);
-            const budgetAmount = Number(budget?.budget_amount || 0);
+            const monthAddition = Number(budget?.budget_amount || 0);
+            const carryForward = calculateCarryForward(month);
             const spent = expenses.filter(row => (row.expense_date || "").startsWith(month))
                 .reduce((sum, row) => sum + Number(row.amount || 0), 0);
-            const rentIncome = rentPayments.filter(row => row.payment_month === month && row.status === "Received" && (!row.paid_at || row.paid_at <= ($("budgetViewDate")?.value || localToday())))
-                .reduce((sum, row) => sum + Number(row.amount || 0), 0);
             const selectedDate = $("budgetViewDate")?.value || localToday();
+            const rentIncome = rentPayments.filter(row => row.payment_month === month && row.status === "Received" && (!row.paid_at || row.paid_at.slice(0, 10) <= selectedDate))
+                .reduce((sum, row) => sum + Number(row.amount || 0), 0);
             const dateSpent = expenses.filter(row => row.expense_date === selectedDate)
                 .reduce((sum, row) => sum + Number(row.amount || 0), 0);
-            const available = budgetAmount + rentIncome - spent;
-            $("budgetTotal").textContent = money(budgetAmount);
+            const totalAvailable = carryForward + monthAddition;
+            const available = totalAvailable + rentIncome - spent;
+            $("budgetTotal").textContent = money(totalAvailable);
             $("budgetSpent").textContent = money(spent);
             $("budgetDateSpent").textContent = money(dateSpent);
             $("budgetRentIncome").textContent = money(rentIncome);
             $("budgetAvailable").textContent = money(available);
             $("budgetAvailable").style.color = available < 0 ? "var(--red)" : "var(--green)";
-            $("budgetAmount").value = budget ? budgetAmount : "";
         }
 
         $("budgetForm").addEventListener("submit", saveMonthlyBudget);
@@ -2919,7 +2917,7 @@
             "Forgot Password?": "पासवर्ड भूल गए?", "Login to HomeTracker": "HomeTracker में लॉगिन करें", "Send Reset Link": "रीसेट लिंक भेजें",
             "Dashboard": "डैशबोर्ड", "Add Expense": "खर्च जोड़ें", "Expense History": "खर्च का इतिहास", "Monthly Budget": "मासिक बजट",
             "Room Rent": "कमरे का किराया", "Settings": "सेटिंग्स", "Delete Account": "खाता हटाएं", "Logout": "लॉगआउट",
-            "Total Expenses": "कुल खर्च", "This Month": "इस महीने", "Today's Expenses": "आज का खर्च", "Total Entries": "कुल एंट्री",
+            "Total Expenses": "कुल खर्च", "This Month": "इस महीने", "Carry Forward": "पिछला बचा बैलेंस", "Available Balance": "उपलब्ध बैलेंस", "Today's Expenses": "आज का खर्च", "Total Entries": "कुल एंट्री",
             "Expense Title": "खर्च का नाम", "Amount (₹)": "राशि (₹)", "Date": "तारीख", "Category": "श्रेणी", "Notes (Optional)": "नोट्स (वैकल्पिक)",
             "Add New Expense": "नया खर्च जोड़ें", "Category Breakdown": "श्रेणी के अनुसार खर्च", "Recent Expenses": "हाल के खर्च", "All Categories": "सभी श्रेणियां",
             "Search expenses...": "खर्च खोजें...", "Monthly Budget": "मासिक बजट", "Plan and track your monthly spending": "मासिक खर्च की योजना बनाएं और ट्रैक करें",
